@@ -17,6 +17,7 @@ ROUTER_PASSWORD=你的管理密码
 # ROUTER_DRIVER=zte         可选，默认 auto（自动识别）：zte、tplink、xiaomi、huawei、openwrt
 # ROUTER_USERNAME=admin     可选，默认从路由器读取或用品牌默认账号
 # ROUTER_INSECURE=1         HTTPS 自签名证书时跳过校验
+# ROUTER_PROBE_HOST=223.5.5.5:443  可选，router_diagnose 测外网用的地址（主机或主机:端口），默认阿里 DNS；海外可改为 1.1.1.1:443
 EOF
 chmod 600 ~/.config/home-router/.env
 ```
@@ -54,6 +55,7 @@ claude mcp add home-router -- npx -y home-router-mcp
 | `router_ports` | 网口：接线状态、协商/最大速率（Mbps）、是否上行口、实时收发速率（Kbps） |
 | `router_wifi` | Wi-Fi 网络列表：SSID、启用、加密方式、MLO（不含密码） |
 | `router_topology` | Mesh 拓扑：各节点型号、IP、固件、回程方式与速率、下挂终端数 |
+| `router_diagnose` | 网络质量诊断：从本机测到路由器和到公网的丢包率、延迟、抖动，给出是内网还是外网的问题。目标固定不可指定，用 TCP 连接耗时测量，不登录路由器（没设密码也能用）；只反映运行它的这台机器，本机不在路由器局域网里（比如经隧道访问）时不对家里网络下结论 |
 | `router_info` | 主路由品牌、型号、固件、序列号、运行时长 |
 | `router_raw` | 只读读取任意原始数据页（其他工具缺字段时使用） |
 

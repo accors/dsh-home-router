@@ -12,6 +12,8 @@ import type { DriverDefinition, RouterDriver } from './types.ts'
 export interface RouterSession {
   /** Re-reads the settings on every call, so a change (including a rotated password) takes effect at once. */
   resolve(signal?: AbortSignal): Promise<{ def: DriverDefinition; driver: RouterDriver }>
+  /** The settings alone, for checks that neither detect the brand nor log in. */
+  settings(): Promise<Resolved>
   /** Logs the current driver out. */
   close(): void
 }
@@ -37,7 +39,8 @@ export function createSession(load: () => Promise<Resolved>): RouterSession {
 
   return {
     async resolve(signal) {
-      const { driver: chosen, options } = await load()
+      const { driver: chosen, options, missingPassword } = await load()
+      if (missingPassword) throw missingPassword
       let def = chosen
       const auto = !def
       if (!def) {
@@ -61,6 +64,7 @@ export function createSession(load: () => Promise<Resolved>): RouterSession {
       }
       return current
     },
+    settings: load,
     close() {
       void current?.driver.close()
       current = undefined

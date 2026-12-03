@@ -32,7 +32,7 @@ for (const k of Object.keys(process.env)) if (k.startsWith('ROUTER_')) delete pr
 test('registers the documented tools with model-visible schemas', () => {
   const { tools } = load({ envFile: emptyEnv })
   assert.deepEqual([...tools.keys()].sort(), [
-    'router_device', 'router_devices', 'router_info', 'router_ports', 'router_raw', 'router_status', 'router_topology', 'router_wan', 'router_wifi',
+    'router_device', 'router_devices', 'router_diagnose', 'router_info', 'router_ports', 'router_raw', 'router_status', 'router_topology', 'router_wan', 'router_wifi',
   ])
   for (const d of tools.values()) {
     const s = projectToolSchema(d, true)
@@ -90,5 +90,5 @@ test('the router tab route is owner-route shaped and reports a missing address w
 
 test('hosts without the Connection service still load the tools', () => {
   const { tools } = load({ envFile: emptyEnv })
-  assert.equal(tools.size, 9)
+  assert.equal(tools.size, 10)
 })

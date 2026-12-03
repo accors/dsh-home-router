@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { AUTO_DRIVER } from './drivers/catalog.ts'
 import { DRIVERS } from './drivers/index.ts'
+import { DEFAULT_PROBE, parseProbe, type Probe } from './diagnose.ts'
 import { RouterError } from './errors.ts'
 import type { DriverDefinition, DriverOptions, RouterSettings } from './types.ts'
 
@@ -51,12 +52,17 @@ export interface Resolved {
   /** Undefined when the driver is "auto": the plugin detects it from the router's web console. */
   driver: DriverDefinition | undefined
   options: DriverOptions
+  /** Set when no password is stored: logging in fails with it, router_diagnose still runs. */
+  missingPassword?: RouterError
+  /** The public host router_diagnose measures (ROUTER_PROBE_HOST). */
+  probe: Probe
 }
 
 /**
  * Settings win for non-secret fields, then ROUTER_* environment variables, then the .env file.
  * The password never comes from settings: the credential store (by reference, default ROUTER_PASSWORD)
- * first, then the environment variable of that name, then the .env file.
+ * first, then the environment variable of that name, then the .env file. A missing password is reported
+ * in `missingPassword` rather than thrown, so the checks that need no login still work.
  */
 export async function resolveSettings(
   cfg: RouterSettings,
@@ -78,7 +84,11 @@ export async function resolveSettings(
 
   const ref = cfg.passwordRef || DEFAULT_PASSWORD_REF
   const password = (await lookupSecret?.(ref)) || get(ref) || ''
-  if (!password) throw new RouterError(`未设置管理密码：在插件设置中填写，或设置 ${ref}（环境变量或 ${path}）`, 'ROUTER_CONFIG')
+  const missingPassword = password ? undefined : new RouterError(`未设置管理密码：在插件设置中填写，或设置 ${ref}（环境变量或 ${path}）`, 'ROUTER_CONFIG')
+
+  const probeText = get('ROUTER_PROBE_HOST') || DEFAULT_PROBE
+  const probe = parseProbe(probeText, 443)
+  if (!probe) throw new RouterError(`ROUTER_PROBE_HOST 格式不对: ${probeText}（应为 主机 或 主机:端口）`, 'ROUTER_CONFIG')
 
   return {
     driver,
@@ -90,5 +100,7 @@ export async function resolveSettings(
       timeoutMs: cfg.timeoutMs,
       idleLogoutMs: cfg.idleLogoutMs,
     },
+    ...(missingPassword ? { missingPassword } : {}),
+    probe,
   }
 }

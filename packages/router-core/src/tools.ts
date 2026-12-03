@@ -3,6 +3,7 @@
  * output shape and what they do. The dsh plugin and the MCP server only adapt these.
  */
 import { maskIdentifiers, redact } from '@dsh-home-router/sample-kit'
+import { diagnose } from './diagnose.ts'
 import { DRIVERS } from './drivers/index.ts'
 import type { RouterSession } from './session.ts'
 import type { Json } from './types.ts'
@@ -10,6 +11,7 @@ import type { Json } from './types.ts'
 export type ParamSpec =
   | { type: 'string'; description: string; required?: boolean }
   | { type: 'boolean'; description: string; required?: boolean }
+  | { type: 'integer'; description: string; required?: boolean }
   | { type: 'object'; description: string; required?: boolean; additionalProperties: true }
 
 export type OutputSchema = { type: 'object' | 'array'; [key: string]: unknown }
@@ -100,6 +102,22 @@ const SPECS: readonly ToolSpec[] = [
     execute: async (s, _args, signal) => json(await (await driver(s, signal)).info(signal)),
   },
   {
+    name: 'router_diagnose',
+    description:
+      '网络质量诊断：从运行本工具的这台机器测到路由器和到公网的丢包率、平均/最大延迟、抖动（毫秒），并给出结论（verdict），' +
+      '区分是内网（Wi-Fi、网线）还是外网（宽带、运营商）的问题。用户问“网卡不卡、是不是掉线、延迟高不高”时调用。' +
+      '测的是这台机器的网络，不代表手机等其他设备；目标固定（路由器和一个公网地址），不能指定。用 TCP 连接耗时测量，不登录路由器，约 5 秒。',
+    parameters: {
+      count: { type: 'integer', description: '每个目标测几次，5 到 40，默认 20' },
+    },
+    output: OBJ,
+    async execute(s, args, signal) {
+      const { options, probe } = await s.settings()
+      const count = typeof args.count === 'number' ? Math.min(40, Math.max(5, Math.round(args.count))) : 20
+      return diagnose(options.url, probe, count, signal)
+    },
+  },
+  {
     name: 'router_raw',
     description:
       `只读：读取路由器管理界面的原始数据页，仅在其他 router_ 工具缺少所需字段时使用。${rawHints}` +
@@ -138,7 +156,7 @@ export function checkArgs(spec: ToolSpec, args: Record<string, unknown>): string
       if (p.required) return `缺少参数 ${name}`
       continue
     }
-    const ok = p.type === 'object' ? typeof v === 'object' && !Array.isArray(v) : typeof v === p.type
+    const ok = p.type === 'object' ? typeof v === 'object' && !Array.isArray(v) : p.type === 'integer' ? Number.isInteger(v) : typeof v === p.type
     if (!ok) return `参数 ${name} 应为 ${p.type}`
   }
   const unknown = Object.keys(args).filter((k) => !(k in spec.parameters))

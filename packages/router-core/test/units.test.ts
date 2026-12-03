@@ -142,5 +142,10 @@ test('resolveSettings: settings > env > file; password store > env > file, never
   await assert.rejects(resolveSettings({ envFile: file, url: 'ftp://x' }, undefined, {}), { code: 'ROUTER_CONFIG', message: /格式/ })
   await assert.rejects(resolveSettings({ envFile: join(dir, 'missing') }, undefined, {}), /读取/)
   writeFileSync(file, 'ROUTER_URL=http://file\n')
-  await assert.rejects(resolveSettings({ envFile: file }, undefined, {}), { code: 'ROUTER_CONFIG', message: /ROUTER_PASSWORD/ })
+  // A missing password stops logins, not the settings: router_diagnose needs none.
+  const nopw = await resolveSettings({ envFile: file }, undefined, {})
+  assert.match(nopw.missingPassword?.message ?? '', /ROUTER_PASSWORD/)
+  assert.deepEqual(nopw.probe, { host: '223.5.5.5', port: 443 })
+  assert.deepEqual((await resolveSettings({ envFile: file }, undefined, { ROUTER_PROBE_HOST: '1.1.1.1:53' })).probe, { host: '1.1.1.1', port: 53 })
+  await assert.rejects(resolveSettings({ envFile: file }, undefined, { ROUTER_PROBE_HOST: 'a b' }), { code: 'ROUTER_CONFIG', message: /ROUTER_PROBE_HOST/ })
 })
