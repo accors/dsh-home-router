@@ -3,6 +3,7 @@
  * the login to "/" and the rest to /stok=<token>/ds. Learned from the official firmware images'
  * front end (XDR3010 V8, XDR6010 V2, XDR6060 V1, XDR6080 V1); not yet checked against a live router.
  */
+import { createHash } from 'node:crypto'
 import { RouterError } from '../../errors.ts'
 import type { DriverOptions, Json } from '../../types.ts'
 import { isObj, num, parseJson, request, Session } from '../http.ts'
@@ -55,7 +56,16 @@ export class TplinkClient {
   /** Logs in the way the web UI does. Never retries: a few wrong passwords lock the login. */
   private async login(signal?: AbortSignal): Promise<void> {
     this.stok = ''
-    const login: Record<string, Json> = { password: encodePassword(this.opts.password) }
+    // Newer firmware (e.g. 7DR series) hands out a nonce and wants md5(password:nonce); older firmware
+    // answers this probe with an error and takes the encoded password.
+    const probe = await this.post('/', { method: 'do', user_management: { get_encrypt_info: null } }, signal)
+      .catch((err: Error) => (err.name === 'AbortError' ? Promise.reject(err) : ({} as Record<string, Json>)))
+    const types = ([] as Json[]).concat(probe.encrypt_type ?? []).map(String)
+    const nonce = typeof probe.nonce === 'string' ? probe.nonce : ''
+    const login: Record<string, Json> =
+      num(probe.error_code) === E.NONE && types.includes('3') && nonce
+        ? { password: createHash('md5').update(`${this.opts.password}:${nonce}`).digest('hex'), encrypt_type: '3' }
+        : { password: encodePassword(this.opts.password) }
     if (this.opts.username) login.username = this.opts.username
     const res = await this.post('/', { method: 'do', login }, signal)
     const code = num(res.error_code)

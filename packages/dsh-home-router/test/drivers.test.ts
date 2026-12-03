@@ -60,10 +60,16 @@ test('TP-Link maps tables, link state and bands', () => {
 })
 
 test('Xiaomi maps device list, WAN and topology', () => {
-  const devs = miMap.devices({ list: [{ mac: 'AA:BB:CC:00:00:01', name: 'Phone', oname: 'android-1', ip: [{ ip: '192.168.31.20' }] }] })
-  assert.deepEqual(devs, [{ mac: 'aa:bb:cc:00:00:01', online: true, name: 'Phone', hostname: 'android-1', ip: '192.168.31.20' }])
-  const w = miMap.wan({ info: { ipv4: [{ ip: '203.0.113.9', mask: '255.255.255.0' }], gateway: '203.0.113.1', dnsAddrs: '198.51.100.1', dnsAddrs1: '198.51.100.2', details: { wanType: 'pppoe' } } })
-  assert.deepEqual([w.connected, w.ip, w.type, w.dns], [true, '203.0.113.9', 'pppoe', ['198.51.100.1', '198.51.100.2']])
+  const devs = miMap.devices({ list: [
+    { mac: 'AA:BB:CC:00:00:01', name: 'Phone', oname: 'android-1', type: 2, parent: 'AA:BB:CC:00:00:09', ip: [{ ip: '192.168.31.20', online: '120' }] },
+    { mac: 'AA:BB:CC:00:00:02', type: 3 },
+  ] })
+  assert.deepEqual(devs[0], { mac: 'aa:bb:cc:00:00:01', online: true, name: 'Phone', hostname: 'android-1', ip: '192.168.31.20', band: '5G', ap_mac: 'aa:bb:cc:00:00:09', online_time_sec: 120 })
+  assert.equal(devs[1].guest, true)
+  const w = miMap.wan({ info: { uptime: 300, ipv4: [{ ip: '203.0.113.9', mask: '255.255.255.0' }], gateway: '203.0.113.1', dnsAddrs: '198.51.100.1', dnsAddrs1: '198.51.100.2', details: { wanType: 'pppoe' } } })
+  assert.deepEqual([w.connected, w.ip, w.type, w.dns, w.uptime_sec], [true, '203.0.113.9', 'pppoe', ['198.51.100.1', '198.51.100.2'], 300])
+  assert.equal(miMap.wan({ info: { uptime: 0 } }).connected, false)
+  assert.deepEqual(miMap.wifi({ info: [{ ssid: 'Home', ifname: 'wl1', status: 1 }, { ssid: 'Off', ifname: 'wl0', status: '0' }] }).ssids.map((x) => x.enabled), [true, false])
   const t = miMap.topology({ graph: { name: 'Main', ip: '192.168.31.1', leafs: [{ name: 'Node', ip: '192.168.31.2', link_type: 'wireless' }] } })
   assert.deepEqual(t, { count: 2, nodes: [{ name: 'Main', ip: '192.168.31.1' }, { name: 'Node', ip: '192.168.31.2', backhaul: 'wireless', parent: '192.168.31.1' }] })
 })
@@ -89,13 +95,15 @@ test('TP-Link: a wrong password is reported once and never retried', async () =>
   const r = await fakeRouter(() => [200, { error_code: -40401, data: { time: 4 } }])
   const d = tplink.create({ url: r.url, password: 'wrong', idleLogoutMs: 0 })
   await assert.rejects(d.info(), (e: Error & { code?: string }) => e.code === 'ROUTER_LOGIN_REJECTED' && /4 次/.test(e.message))
-  assert.equal(r.seen.length, 1)
+  // The encryption probe, then one login attempt.
+  assert.equal(r.seen.length, 2)
   await r.close()
 })
 
 test('TP-Link: logs in, reads with method get only, logs out', async () => {
   const r = await fakeRouter((req, body) => {
     const b = JSON.parse(body)
+    if (b.user_management) return [200, { error_code: -40210 }]
     if (req.url === '/') return [200, { error_code: 0, stok: 'abc' }]
     if (b.system?.logout) return [200, { error_code: 0 }]
     return [200, { error_code: 0, device_info: { info: { device_model: 'TL-TEST', sw_version: '1.0.0' } } }]
@@ -103,10 +111,25 @@ test('TP-Link: logs in, reads with method get only, logs out', async () => {
   const d = tplink.create({ url: r.url, password: 'pw', idleLogoutMs: 0 })
   assert.deepEqual(await d.info(), { brand: 'TP-Link', model: 'TL-TEST', firmware: '1.0.0' })
   await d.close()
-  assert.equal(JSON.parse(r.seen[0].body).login.password, encodePassword('pw'))
-  assert.deepEqual(JSON.parse(r.seen[1].body), { device_info: { name: 'info' }, method: 'get' })
-  assert.equal(r.seen[1].url, '/stok=abc/ds')
-  assert.equal(r.seen.length, 3)
+  assert.equal(JSON.parse(r.seen[1].body).login.password, encodePassword('pw'))
+  assert.deepEqual(JSON.parse(r.seen[2].body), { device_info: { name: 'info' }, method: 'get' })
+  assert.equal(r.seen[2].url, '/stok=abc/ds')
+  assert.equal(r.seen.length, 4)
+  await r.close()
+})
+
+test('TP-Link: newer firmware gets md5(password:nonce)', async () => {
+  const r = await fakeRouter((_req, body) => {
+    const b = JSON.parse(body)
+    if (b.user_management) return [200, { error_code: 0, encrypt_type: ['3'], nonce: 'n1' }]
+    if (b.login) return [200, { error_code: 0, stok: 's' }]
+    return [200, { error_code: 0 }]
+  })
+  const d = tplink.create({ url: r.url, password: 'pw', idleLogoutMs: 0 })
+  await d.wan()
+  // md5("pw:n1")
+  assert.deepEqual(JSON.parse(r.seen[1].body).login, { password: '2f1c266ddfea5e1bdaa9ff5eebfb829f', encrypt_type: '3' })
+  await d.close()
   await r.close()
 })
 

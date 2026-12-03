@@ -17,8 +17,9 @@ export function info(init: Row, status: Row = {}): RouterInfo {
     ...pick({
       model: str(init.hardware) ?? str(hw.platform),
       name: str(init.routername),
+      serial: str(hw.sn),
       firmware: str(init.romversion) ?? str(hw.version),
-      uptime_sec: num(status.upTime),
+      uptime_sec: num(status.upTime) !== undefined ? Math.floor(num(status.upTime)!) : undefined,
     }),
   }
 }
@@ -32,14 +33,27 @@ export function status(s: Row, wanInfo?: Row): RouterStatus {
   }
 }
 
-/** misystem/devicelist: list[] of { mac, name, oname, ip: [{ ip }], isap, ... }. */
+/** devicelist type: 0 wired, 1 2.4G, 2 5G, 3 guest, 6 5G game band. */
+const BAND: Record<string, string> = { '0': 'wired', '1': '2.4G', '2': '5G', '6': '5G' }
+
+/** misystem/devicelist: list[] of { mac, name, oname, type, parent, ip: [{ ip, online }] }. */
 export function device(r: Row): Device {
-  const ips = rows(r.ip).map((x) => str(x.ip)).filter((x): x is string => !!x)
+  const ip0 = rows(r.ip)[0] ?? {}
+  const type = str(r.type)
+  const parent = str(r.parent)
   return {
     mac: normMac(str(r.mac) ?? ''),
     // devicelist lists the devices attached now.
     online: true,
-    ...pick({ name: str(r.name), hostname: str(r.oname), ip: ips[0] }),
+    ...pick({
+      name: str(r.name),
+      hostname: str(r.oname),
+      ip: str(ip0.ip),
+      band: BAND[type ?? ''],
+      ap_mac: parent ? normMac(parent) : undefined,
+      online_time_sec: num(ip0.online),
+    }),
+    ...(type === '3' ? { guest: true } : {}),
   }
 }
 
@@ -61,9 +75,10 @@ export function wan(res: Row): Wan {
     .map((v) => str(v))
     .filter((v): v is string => !!v && v !== '0.0.0.0')
   const ip = str(v4.ip)
+  const uptime = num(i.uptime)
   return {
-    // The pages show "connected" once the WAN has an address; the status codes are not documented.
-    connected: ip ? true : null,
+    // A WAN link that is up counts its uptime; the status codes themselves are not documented.
+    connected: uptime === undefined ? null : uptime > 0,
     dns: [...new Set(dns)],
     ...pick({
       status: str(i.status),
@@ -71,17 +86,17 @@ export function wan(res: Row): Wan {
       ip,
       gateway: str(i.gateway),
       mtu: num(i.mtu),
-      uptime_sec: num(i.uptime),
+      uptime_sec: uptime !== undefined ? Math.floor(uptime) : undefined,
       mac: str(i.mac) ? normMac(str(i.mac)!) : undefined,
     }),
   }
 }
 
-/** xqnetwork/wifi_detail_all: info[] of { ssid, status ("1" on), encryption, ... }. */
+/** xqnetwork/wifi_detail_all: info[] of { ssid, ifname, status (> 0 on), encryption, ... }. */
 export function wifi(res: Row): Wifi {
   const ssids: Ssid[] = rows(res.info)
     .filter((w) => str(w.ssid))
-    .map((w, i) => ({ ssid: str(w.ssid)!, enabled: str(w.status) === '1', id: str(w.ifname) ?? String(i), ...pick({ encryption: str(w.encryption) }) }))
+    .map((w, i) => ({ ssid: str(w.ssid)!, enabled: (num(w.status) ?? 0) > 0, id: str(w.ifname) ?? String(i), ...pick({ encryption: str(w.encryption) }) }))
   return { ssids }
 }
 
