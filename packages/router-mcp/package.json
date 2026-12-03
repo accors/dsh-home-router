@@ -7,7 +7,7 @@
     "home-router-mcp": "lib/cli.js"
   },
   "files": [
-    "lib/",
+    "lib/**/*.js",
     "README.md",
     "LICENSE"
   ],
@@ -24,6 +24,15 @@
     "openwrt"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/accors/dsh-home-router.git",
+    "directory": "packages/router-mcp"
+  },
+  "homepage": "https://github.com/accors/dsh-home-router/tree/main/packages/router-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/accors/dsh-home-router/issues"
+  },
   "engines": {
     "node": ">=22.18"
   },

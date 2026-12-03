@@ -37,7 +37,7 @@ claude mcp add home-router -- npx -y home-router-mcp
 
 ## 工具
 
-`router_status`、`router_devices`、`router_device`、`router_wan`、`router_ports`、`router_wifi`、`router_topology`、`router_info`、`router_diagnose`、`router_raw`，都标为只读。用途、支持的路由器和错误码见 [dsh-home-router 的说明](../dsh-home-router/README.md)。
+`router_status`、`router_devices`、`router_device`、`router_wan`、`router_ports`、`router_wifi`、`router_topology`、`router_info`、`router_diagnose`、`router_raw`，都标为只读。用途、支持的路由器和错误码见 [dsh-home-router 的说明](https://github.com/accors/dsh-home-router/tree/main/packages/dsh-home-router#readme)。
 
 ## 安全须知
 

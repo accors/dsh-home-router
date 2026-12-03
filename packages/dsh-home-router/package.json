@@ -4,9 +4,8 @@
   "description": "DeepSeek Harness 插件：让 Agent 只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。走路由器自带的 Web 管理接口，自动识别品牌：中兴（ZTE），以及实验性的 TP-Link/水星、小米、华为、OpenWrt。",
   "type": "module",
   "main": "lib/plugin.js",
-  "types": "lib/plugin.d.ts",
   "files": [
-    "lib/",
+    "lib/**/*.js",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
@@ -26,6 +25,15 @@
     "openwrt"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/accors/dsh-home-router.git",
+    "directory": "packages/dsh-home-router"
+  },
+  "homepage": "https://github.com/accors/dsh-home-router/tree/main/packages/dsh-home-router#readme",
+  "bugs": {
+    "url": "https://github.com/accors/dsh-home-router/issues"
+  },
   "engines": {
     "node": ">=22.18",
     "dsh": ">=0.2.0 <0.3.0"
@@ -82,7 +90,6 @@
   },
   "exports": {
     ".": {
-      "types": "./lib/plugin.d.ts",
       "default": "./lib/plugin.js"
     },
     "./client": {

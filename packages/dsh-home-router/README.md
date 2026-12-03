@@ -2,7 +2,7 @@
 
 [DeepSeek Harness（dsh）](https://github.com/deepseek-ai/deepseek-harness) 插件：让 Agent 只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑，并诊断网络质量。支持中兴（ZTE），以及实验性的 TP-Link/水星、小米/Redmi、华为、OpenWrt。
 
-不用 dsh？同一组工具也有 MCP 版：[home-router-mcp](../router-mcp)。
+不用 dsh？同一组工具也有 MCP 版：[home-router-mcp](https://github.com/accors/dsh-home-router/tree/main/packages/router-mcp)。
 
 - 走路由器自带的 Web 管理接口，不改固件、不需要 SSH、不经过云端。
 - 自动识别品牌，所有品牌返回同一套字段。
@@ -83,7 +83,7 @@ ROUTER_PASSWORD=你的管理密码
 
 ## 开发
 
-驱动和工具定义在 [`router-core`](../router-core)，与 MCP 版共用；本包只是 dsh 适配层。在仓库根目录 `pnpm install && pnpm test && pnpm run build`，打安装包用 `pnpm pack`（不要用 npm）。
+驱动和工具定义在 [`router-core`](https://github.com/accors/dsh-home-router/tree/main/packages/router-core)，与 MCP 版共用；本包只是 dsh 适配层。在仓库根目录 `pnpm install && pnpm test && pnpm run build`，打安装包用 `pnpm pack`（不要用 npm）。
 
 ## 许可
 
