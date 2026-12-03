@@ -1,5 +1,10 @@
-/** Writes settings into a docker-compose style .env, keeping every other line, readable by the owner only. */
-import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
+/**
+ * Writes settings into a docker-compose style .env, keeping every other line, readable by the owner only.
+ * The new content goes to a temporary file created with mode 600 and then replaces the old one, so a crash
+ * midway leaves the old file whole and the password is never in a file others can read.
+ */
+import { randomBytes } from 'node:crypto'
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { RouterError } from '../errors.ts'
 
@@ -31,6 +36,12 @@ export async function writeEnvValues(path: string, values: Record<string, string
   }
   for (const [k, v] of Object.entries(values)) if (!seen.has(k)) out.push(`${k}='${v}'`)
   await mkdir(dirname(path), { recursive: true, mode: 0o700 })
-  await writeFile(path, out.join('\n') + '\n', { mode: 0o600 })
-  await chmod(path, 0o600) // an existing file keeps its mode on write
+  const tmp = `${path}.${randomBytes(6).toString('hex')}.tmp`
+  try {
+    await writeFile(tmp, out.join('\n') + '\n', { mode: 0o600, flag: 'wx' })
+    await rename(tmp, path)
+  } catch (err) {
+    await rm(tmp, { force: true })
+    throw err
+  }
 }

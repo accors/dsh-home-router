@@ -268,8 +268,14 @@ export class Redactor {
   }
 }
 
+/** Numbers go through the same rules as strings (a PIN or phone number may be sent as a JSON number); one left as it was stays a number. */
 function walkJson(v: unknown, key: string, fn: (k: string, v: string) => string): unknown {
   if (typeof v === 'string') return fn(key, v)
+  if (typeof v === 'number') {
+    const s = String(v)
+    const out = fn(key, s)
+    return out === s ? v : out
+  }
   if (Array.isArray(v)) return v.map((x) => walkJson(x, key, fn))
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walkJson(x, k, fn)]))
   return v

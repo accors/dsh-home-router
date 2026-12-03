@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { RouterError } from '../src/errors.ts'
 import { createSession } from '../src/session.ts'
@@ -25,6 +25,19 @@ test('.env writer: replaces the keys, keeps other lines, quotes values the reade
   assert.deepEqual(parseEnv(text), { ROUTER_PROBE_HOST: '1.1.1.1:443', ROUTER_URL: 'http://10.0.0.1', ROUTER_PASSWORD: tricky })
   if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o777, 0o600)
   await assert.rejects(writeEnvValues(file, { ROUTER_PASSWORD: 'a\nROUTER_URL=x' }), /换行/)
+})
+
+test('.env writer replaces the file atomically: a file that was readable by others ends up 600, no temp files left', async () => {
+  const file = tmpEnv()
+  await writeEnvValues(file, { ROUTER_URL: 'http://192.168.1.1' })
+  if (process.platform !== 'win32') chmodSync(file, 0o644)
+  // Concurrent writers each replace the whole file; the result is one of them, never a mix or a torn file.
+  await Promise.all(['a', 'b', 'c'].map((p) => writeEnvValues(file, { ROUTER_PASSWORD: p })))
+  const env = parseEnv(readFileSync(file, 'utf8'))
+  assert.equal(env.ROUTER_URL, 'http://192.168.1.1')
+  assert.ok(['a', 'b', 'c'].includes(env.ROUTER_PASSWORD!))
+  if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o777, 0o600)
+  assert.deepEqual(readdirSync(dirname(file)), ['.env'])
 })
 
 /** A raw request, so the Host and Origin headers can be set. */

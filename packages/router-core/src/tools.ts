@@ -5,9 +5,27 @@
 import { maskIdentifiers, redact } from '@dsh-home-router/sample-kit'
 import { diagnose } from './diagnose.ts'
 import { DRIVERS } from './drivers/index.ts'
+import { RouterError } from './errors.ts'
 import type { RouterSession } from './session.ts'
 import { withSetupLink } from './setup/index.ts'
 import type { Json } from './types.ts'
+
+/** Words that name an action rather than data. Checked on every raw read, whatever the brand. */
+const ACTION_WORD = /reboot|restart|reset|restore|factory|upgrade|backup|logout|delete|remove|apply|reconnect|format|unbind/i
+/** Verbs at the start of a word: set_x, x/do, setAlias; not settings, address or delay. */
+const ACTION_VERB = /(?:^|[^A-Za-z])(?:[Ss]et|[Dd]o|[Aa]dd|[Dd]el|[Ss]ave|[Cc]ommit|[Cc]hange|[Mm]odify)(?:[^a-z]|$)/
+
+/**
+ * The first check on a raw read, before the driver's own: a page name, parameter name or value that names
+ * an action is refused. Each driver then accepts only the page shapes and parameters it knows.
+ */
+export function refuseActionLike(page: string, params: Record<string, string>): void {
+  for (const s of [page, ...Object.keys(params), ...Object.values(params)]) {
+    if (ACTION_WORD.test(s) || ACTION_VERB.test(s)) {
+      throw new RouterError(`${s} 看起来是操作而不是读取，已拒绝（router_raw 只读）`, 'ROUTER_CONFIG')
+    }
+  }
+}
 
 export type ParamSpec =
   | { type: 'string'; description: string; required?: boolean }
@@ -22,6 +40,8 @@ export interface ToolSpec {
   description: string
   parameters: Record<string, ParamSpec>
   output: OutputSchema
+  /** Reaches hosts outside the home network (MCP's openWorldHint). Every tool only reads. */
+  openWorld?: boolean
   execute(session: RouterSession, args: Record<string, unknown>, signal?: AbortSignal): Promise<Json>
 }
 
@@ -104,8 +124,9 @@ const SPECS: readonly ToolSpec[] = [
   },
   {
     name: 'router_diagnose',
+    openWorld: true,
     description:
-      '网络质量诊断：从运行本工具的这台机器测到路由器和到公网的丢包率、平均/最大延迟、抖动（毫秒），并给出结论（verdict），' +
+      '网络质量诊断：从运行本工具的这台机器测到路由器和到公网的 TCP 连接失败率（fail_pct，不等于 ICMP 丢包率）、平均/最大延迟、抖动（毫秒），并给出结论（verdict），' +
       '区分是内网（Wi-Fi、网线）还是外网（宽带、运营商）的问题。用户问“网卡不卡、是不是掉线、延迟高不高”时调用。' +
       '测的是这台机器的网络，不代表手机等其他设备；目标固定（路由器和一个公网地址），不能指定。用 TCP 连接耗时测量，不登录路由器，约 5 秒。',
     parameters: {
@@ -132,6 +153,7 @@ const SPECS: readonly ToolSpec[] = [
       const params: Record<string, string> = {}
       const given = args.params && typeof args.params === 'object' ? (args.params as Record<string, Json>) : {}
       for (const [k, v] of Object.entries(given)) params[k] = String(v)
+      refuseActionLike(String(args.page), params)
       return redact(await (await driver(s, signal)).raw(String(args.page), params, signal))
     },
   },

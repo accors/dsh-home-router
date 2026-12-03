@@ -19,7 +19,7 @@
 | `router_wifi` | Wi-Fi 网络列表（不含密码） |
 | `router_topology` | Mesh 拓扑 |
 | `router_info` | 型号、固件、运行时长 |
-| `router_diagnose` | 从本机测到路由器和公网的丢包、延迟、抖动，判断是内网还是外网的问题；不需要登录 |
+| `router_diagnose` | 从本机测到路由器和公网的连接失败率、延迟、抖动，判断是内网还是外网的问题；不需要登录 |
 | `router_raw` | 读原始数据页，其他工具缺字段时用 |
 
 ## 安装与设置

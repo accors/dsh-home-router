@@ -13,6 +13,27 @@ export interface HttpResponse {
   location?: string
 }
 
+/** A router page is a few hundred KiB at most; anything far larger is not a page worth keeping in memory. */
+export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+
+/**
+ * Bounds one request: the socket timeout only measures silence, so a router that keeps trickling data gets
+ * a deadline for the whole exchange (twice the timeout), and the body is cut off past MAX_RESPONSE_BYTES.
+ * `done` gets the body once it has ended within both limits.
+ */
+export function bounded(req: http.ClientRequest, res: http.IncomingMessage, label: string, timeoutMs: number, done: (body: Buffer) => void): void {
+  const deadline = setTimeout(() => req.destroy(new RouterError(`请求超时: ${label}`, 'ROUTER_NETWORK')), timeoutMs * 2)
+  req.once('close', () => clearTimeout(deadline))
+  const chunks: Buffer[] = []
+  let size = 0
+  res.on('data', (c: Buffer) => {
+    size += c.length
+    if (size > MAX_RESPONSE_BYTES) req.destroy(new RouterError(`响应超过 ${MAX_RESPONSE_BYTES >> 20} MiB，已中止: ${label}`, 'ROUTER_HTTP'))
+    else chunks.push(c)
+  })
+  res.on('end', () => done(Buffer.concat(chunks)))
+}
+
 export function request(
   opts: DriverOptions,
   method: 'GET' | 'POST',
@@ -39,11 +60,9 @@ export function request(
         ...(isHttps && opts.insecure ? { rejectUnauthorized: false } : {}),
       },
       (res) => {
-        const chunks: Buffer[] = []
-        res.on('data', (c: Buffer) => chunks.push(c))
-        res.on('end', () => resolve({
+        bounded(req, res, url.pathname.replace(/stok=[^/]*/, 'stok=…'), opts.timeoutMs ?? 15000, (b) => resolve({
           status: res.statusCode ?? 0,
-          body: Buffer.concat(chunks).toString('utf8'),
+          body: b.toString('utf8'),
           cookies: res.headers['set-cookie'] ?? [],
           ...(res.headers.location ? { location: res.headers.location } : {}),
         }))
@@ -70,10 +89,15 @@ export function parseJson(r: HttpResponse, what: string): Record<string, Json> {
   throw new RouterError(`${what} 返回了非 JSON 数据 (HTTP ${r.status})，可能不是这个品牌的管理界面`, 'ROUTER_HTTP')
 }
 
-/** One request at a time, so concurrent tool calls never race a login; logs out after a quiet spell. */
+/**
+ * One request at a time, so concurrent tool calls never race a login; logs out after a quiet spell. The
+ * quiet spell starts only when nothing is running or waiting, and the logout itself takes its turn in the
+ * same queue, so it never lands in the middle of a read.
+ */
 export class Session {
   private queue: Promise<unknown> = Promise.resolve()
   private idleTimer: NodeJS.Timeout | undefined
+  private pending = 0
   private readonly idleMs: number
   private readonly onIdle: () => Promise<void>
 
@@ -82,16 +106,28 @@ export class Session {
     this.onIdle = onIdle
   }
 
-  run<T>(fn: () => Promise<T>): Promise<T> {
-    clearTimeout(this.idleTimer)
+  private enqueue<T>(fn: () => Promise<T>): Promise<T> {
     const next = this.queue.then(fn, fn)
     this.queue = next.catch(() => undefined)
-    return next.finally(() => {
-      if (this.idleMs > 0) {
-        this.idleTimer = setTimeout(() => void this.onIdle(), this.idleMs)
-        this.idleTimer.unref()
-      }
+    return next
+  }
+
+  run<T>(fn: () => Promise<T>): Promise<T> {
+    clearTimeout(this.idleTimer)
+    this.pending++
+    return this.enqueue(fn).finally(() => {
+      if (--this.pending > 0 || this.idleMs <= 0) return
+      this.idleTimer = setTimeout(() => {
+        if (this.pending === 0) void this.onIdle()
+      }, this.idleMs)
+      this.idleTimer.unref()
     })
+  }
+
+  /** Runs the logout in turn after whatever is queued, and cancels the idle timer. */
+  end(fn: () => Promise<void>): Promise<void> {
+    this.stop()
+    return this.enqueue(fn)
   }
 
   stop(): void {

@@ -21,7 +21,7 @@ export interface Probe {
 export interface PathStats {
   sent: number
   received: number
-  loss_pct: number
+  fail_pct: number
   /** null when nothing answered. */
   rtt_avg_ms: number | null
   rtt_max_ms: number | null
@@ -65,7 +65,7 @@ export function summarize(rtts: (number | undefined)[]): PathStats {
   return {
     sent: rtts.length,
     received: ok.length,
-    loss_pct: rtts.length ? round(((rtts.length - ok.length) / rtts.length) * 100) : 100,
+    fail_pct: rtts.length ? round(((rtts.length - ok.length) / rtts.length) * 100) : 100,
     rtt_avg_ms: ok.length ? round(ok.reduce((a, b) => a + b, 0) / ok.length) : null,
     rtt_max_ms: ok.length ? round(Math.max(...ok)) : null,
     jitter_ms: diffs.length ? round(diffs.reduce((a, b) => a + b, 0) / diffs.length) : ok.length ? 0 : null,
@@ -101,7 +101,7 @@ export async function onLocalNetwork(host: string): Promise<boolean> {
 }
 
 /** Two lost replies at least, so one stray loss in a short run is not called a problem. */
-const lossy = (s: PathStats) => s.sent - s.received >= 2 && s.loss_pct >= 5
+const lossy = (s: PathStats) => s.sent - s.received >= 2 && s.fail_pct >= 5
 
 /** One plain-language conclusion, the nearest problem first. */
 export function verdict(gateway: PathStats, internet: PathStats, local: boolean): string {
@@ -109,15 +109,15 @@ export function verdict(gateway: PathStats, internet: PathStats, local: boolean)
     // Neither leg runs through the home network the way a device at home would: judge only reachability.
     const note = '本机不在路由器的局域网里（比如经隧道访问），两项都是从本机测的，不代表家里的宽带和 Wi-Fi'
     if (gateway.received === 0) return `本机到路由器不通。${note}`
-    if (lossy(gateway)) return `本机到路由器有丢包，多半在中间的隧道或网络上。${note}`
+    if (lossy(gateway)) return `本机到路由器的连接时有失败，可能在中间的隧道或网络上。${note}`
     return `路由器可以访问。${note}`
   }
   if (gateway.received === 0) return '本机到路由器完全不通'
-  if (lossy(gateway)) return '本机到路由器丢包，多半是 Wi-Fi 信号或网线问题，外网结果参考价值有限'
-  if ((gateway.rtt_avg_ms ?? 0) > 50 || (gateway.jitter_ms ?? 0) > 30) return '本机到路由器延迟或抖动高，多半是 Wi-Fi 信号差或路由器负载高'
-  if (internet.received === 0) return '内网正常，外网不通（检查宽带拨号或运营商）'
-  if (lossy(internet)) return '内网正常，外网丢包，多半是宽带或运营商线路问题'
-  if ((internet.rtt_avg_ms ?? 0) > 100 || (internet.jitter_ms ?? 0) > 20) return '内网正常，外网延迟或抖动高，多半是宽带或运营商线路问题'
+  if (lossy(gateway)) return '本机到路由器的连接时有失败，可能是 Wi-Fi 信号或网线问题，外网结果参考价值有限'
+  if ((gateway.rtt_avg_ms ?? 0) > 50 || (gateway.jitter_ms ?? 0) > 30) return '本机到路由器延迟或抖动高，可能是 Wi-Fi 信号差或路由器负载高'
+  if (internet.received === 0) return '内网正常，公网测试地址连不上：可能是宽带拨号或运营商问题，也可能只是这个地址不可达'
+  if (lossy(internet)) return '内网正常，到公网测试地址的连接时有失败，可能是宽带或运营商线路问题（只测了一个地址，仅供参考）'
+  if ((internet.rtt_avg_ms ?? 0) > 100 || (internet.jitter_ms ?? 0) > 20) return '内网正常，到公网测试地址延迟或抖动高，可能是宽带或运营商线路问题（只测了一个地址，仅供参考）'
   return '正常'
 }
 

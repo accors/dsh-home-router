@@ -69,6 +69,25 @@ test('write gate: ZTE action values seen in real firmware', () => {
   assert.ok(isWriteRequest('GET', '/cgi-bin/reboot'))
 })
 
+test('write gate fails closed: a POST passes only with a known read marker', () => {
+  const post = (body?: string) => isWriteRequest('POST', '/cgi-bin/luci/;stok=x/ds', body)
+  // TP-Link / Mercury JSON: method get is a read; set and do (reboot, reset) are not.
+  assert.equal(post('{"method":"get","system":{"name":["sys"]}}'), undefined)
+  assert.ok(post('{"method":"do","system":{"reboot":null}}'))
+  assert.ok(post('{"method":"set","wireless":{"wlan_host_2g":{"ssid":"x"}}}'))
+  // Nothing that says read: unknown JSON, form or text bodies, binary bodies, no body at all.
+  assert.ok(post('{"ssid":"x","enable":1}'))
+  assert.ok(post('ssid=x&enable=1'))
+  assert.ok(post('<xml><ssid>x</ssid></xml>'))
+  assert.ok(post('<binary>'))
+  assert.ok(post())
+  assert.ok(isWriteRequest('PUT', '/api/wifi', '{"action":"get"}') === undefined, 'any method is judged by its markers')
+  assert.ok(isWriteRequest('DELETE', '/api/device/1'))
+  assert.ok(post('{"method":{"name":"get"}}'), 'a marker that is not a plain string is not trusted')
+  // GET stays allowed unless it names a write.
+  assert.equal(isWriteRequest('GET', '/api/status'), undefined)
+})
+
 test('write gate: OpenWrt ubus reads pass, calls that change state do not', () => {
   const ubus = (obj: string, m: string) => isWriteRequest('POST', '/ubus', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: ['sid', obj, m, {}] }))
   assert.equal(ubus('system', 'board'), undefined)

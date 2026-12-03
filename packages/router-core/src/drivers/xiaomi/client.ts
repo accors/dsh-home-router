@@ -92,15 +92,16 @@ export class XiaomiClient {
     })
   }
 
-  async logout(): Promise<void> {
-    this.session.stop()
-    if (!this.token) return
-    const token = this.token
-    this.token = ''
-    try {
-      await request(this.opts, 'GET', this.url(`/cgi-bin/luci/;stok=${token}/web/logout`))
-    } catch {
-      // The token expires on its own.
-    }
+  logout(): Promise<void> {
+    return this.session.end(async () => {
+      if (!this.token) return
+      const token = this.token
+      this.token = ''
+      try {
+        await request(this.opts, 'GET', this.url(`/cgi-bin/luci/;stok=${token}/web/logout`))
+      } catch {
+        // The token expires on its own.
+      }
+    })
   }
 }

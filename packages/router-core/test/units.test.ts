@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { parseRawPage } from '../src/drivers/zte/index.ts'
+import { refuseActionLike } from '../src/tools.ts'
+import { Session } from '../src/drivers/http.ts'
 import * as zte from '../src/drivers/zte/map.ts'
 import { parseXML } from '../src/drivers/zte/xml.ts'
 import { parseEnv, resolveSettings } from '../src/settings.ts'
@@ -107,6 +109,22 @@ test('zte raw page names and read-only params', () => {
   assert.throws(() => parseRawPage('loginData/login_entry', {}), { code: 'ROUTER_CONFIG' })
   assert.throws(() => parseRawPage('vue_topo_data', { Action: 'SET_ALIAS' }), { code: 'ROUTER_CONFIG', message: /只读/ })
   assert.throws(() => parseRawPage('vue_topo_data', { _sessionTOKEN: 'x' }), { code: 'ROUTER_CONFIG' })
+  // Only the parameters the driver itself uses: anything else is refused, not just names that say action.
+  assert.deepEqual(parseRawPage('localnet_lan_detailinfo_lua', { MACAddress: 'aa:bb:cc:dd:ee:ff' })[2], { MACAddress: 'aa:bb:cc:dd:ee:ff' })
+  assert.deepEqual(parseRawPage('vue_home_device_data_no_update_sess', { IF_OP: 'refresh' })[2], { IF_OP: 'refresh' })
+  for (const params of [{ Alias: 'x' }, { IF_OP: 'Apply' }, { MACAddress: 'x&IF_ACTION=Apply' }, { enable: '0' }]) {
+    assert.throws(() => parseRawPage('vue_topo_data', params), { code: 'ROUTER_CONFIG' }, JSON.stringify(params))
+  }
+})
+
+test('router_raw refuses action-like names for every brand before the driver runs', () => {
+  for (const page of ['do_restore_usrcfg', 'hiddenData/vue_reboot_data', 'system/setAlias', 'wireless.set_ssid', 'x/factory_reset', 'Delete_dev']) {
+    assert.throws(() => refuseActionLike(page, {}), { code: 'ROUTER_CONFIG' }, page)
+  }
+  assert.throws(() => refuseActionLike('vue_topo_data', { mode: 'reboot' }), { code: 'ROUTER_CONFIG' })
+  for (const page of ['vue_client_data', 'system/settings', 'ntwk/WlanGuideBasic', 'xqsystem/get_login_record', 'device/address', 'luci-rpc.getDHCPLeases']) {
+    assert.doesNotThrow(() => refuseActionLike(page, {}), page)
+  }
 })
 
 test('parseEnv handles export, quotes and comments', () => {
@@ -148,4 +166,35 @@ test('resolveSettings: settings > env > file; password store > env > file, never
   assert.deepEqual(nopw.probe, { host: '223.5.5.5', port: 443 })
   assert.deepEqual((await resolveSettings({ envFile: file }, undefined, { ROUTER_PROBE_HOST: '1.1.1.1:53' })).probe, { host: '1.1.1.1', port: 53 })
   await assert.rejects(resolveSettings({ envFile: file }, undefined, { ROUTER_PROBE_HOST: 'a b' }), { code: 'ROUTER_CONFIG', message: /ROUTER_PROBE_HOST/ })
+})
+
+test('Session: idle logout waits until the queue is empty and runs in turn', async () => {
+  const log: string[] = []
+  let idle = 0
+  const s = new Session(40, async () => {
+    idle++
+    await s.end(async () => void log.push('logout'))
+  })
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  const a = s.run(async () => void log.push('a'))
+  // B runs well past the idle spell that would have started when A finished.
+  const b = s.run(async () => {
+    log.push('b start')
+    await wait(120)
+    log.push('b end')
+  })
+  await Promise.all([a, b])
+  assert.equal(idle, 0, 'no logout while B was running')
+  await wait(80)
+  assert.deepEqual(log, ['a', 'b start', 'b end', 'logout'])
+  // An explicit logout queues behind a running read instead of cutting into it.
+  const order: string[] = []
+  const c = s.run(async () => {
+    await wait(30)
+    order.push('read')
+  })
+  await s.end(async () => void order.push('logout'))
+  await c
+  assert.deepEqual(order, ['read', 'logout'])
+  s.stop()
 })

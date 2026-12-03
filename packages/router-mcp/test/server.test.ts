@@ -54,6 +54,7 @@ test('lists every tool as read-only, with JSON Schema arguments', async () => {
   assert.deepEqual(tools.map((t) => t.name), TOOLS.map((t) => t.name))
   for (const t of tools) {
     assert.equal(t.annotations?.readOnlyHint, true, t.name)
+    assert.equal(t.annotations?.openWorldHint, t.name === 'router_diagnose', t.name)
     assert.equal(t.inputSchema.type, 'object', t.name)
   }
   const device = tools.find((t) => t.name === 'router_device')!

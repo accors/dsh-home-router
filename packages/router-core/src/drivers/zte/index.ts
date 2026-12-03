@@ -19,13 +19,21 @@ export const PAGES = {
   topology: ['vueData', 'vue_topo_data'],
 } as const satisfies Record<string, PageRef>
 
-/** `tag` or `hiddenData/tag`; parameters that could change settings are refused. */
+/**
+ * The only parameters a raw read may pass: the ones this driver's own reads use. Some pages change settings
+ * through GET parameters (e.g. Action=SET_ALIAS), so anything else is refused.
+ */
+const RAW_PARAMS: Record<string, RegExp> = {
+  IF_OP: /^refresh$/,
+  MACAddress: /^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$/,
+}
+
+/** `tag` or `hiddenData/tag`, with only the parameters in RAW_PARAMS. */
 export function parseRawPage(page: string, params: Record<string, string>): PageRef {
   const m = /^(?:(vueData|hiddenData)\/)?([A-Za-z0-9_]+)$/.exec(page)
   if (!m) throw new RouterError(`非法页面名: ${page}（格式为 tag 或 hiddenData/tag）`, 'ROUTER_CONFIG')
-  for (const k of Object.keys(params)) {
-    // Some pages change settings through GET parameters (e.g. Action=SET_ALIAS).
-    if (k.startsWith('_') || /action/i.test(k)) throw new RouterError(`不允许的参数: ${k}（只读）`, 'ROUTER_CONFIG')
+  for (const [k, v] of Object.entries(params)) {
+    if (!RAW_PARAMS[k]?.test(v)) throw new RouterError(`不允许的参数: ${k}（只读，只接受 IF_OP=refresh、MACAddress）`, 'ROUTER_CONFIG')
   }
   return [(m[1] as 'vueData' | 'hiddenData' | undefined) ?? 'vueData', m[2], params]
 }

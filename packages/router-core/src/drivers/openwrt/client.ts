@@ -130,15 +130,16 @@ export class OpenwrtClient {
    * LuCI's own logout URL, in both generations, so the router does not keep the session until it times out.
    * (ubus session.destroy is refused to the session itself on 25.12.)
    */
-  async logout(): Promise<void> {
-    this.session.stop()
-    if (!this.sid) return
-    this.sid = undefined
-    try {
-      await this.send('GET', `${this.prefix}/admin/logout`)
-    } catch {
-      // The session expires on its own.
-    }
-    this.cookie = ''
+  logout(): Promise<void> {
+    return this.session.end(async () => {
+      if (!this.sid) return
+      this.sid = undefined
+      try {
+        await this.send('GET', `${this.prefix}/admin/logout`)
+      } catch {
+        // The session expires on its own.
+      }
+      this.cookie = ''
+    })
   }
 }

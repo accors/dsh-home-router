@@ -10,29 +10,29 @@ import { createSession } from '../src/session.ts'
 import { resolveSettings } from '../src/settings.ts'
 import { TOOLS } from '../src/tools.ts'
 
-const stats = (o: Partial<PathStats>): PathStats => ({ sent: 20, received: 20, loss_pct: 0, rtt_avg_ms: 5, rtt_max_ms: 9, jitter_ms: 1, ...o })
+const stats = (o: Partial<PathStats>): PathStats => ({ sent: 20, received: 20, fail_pct: 0, rtt_avg_ms: 5, rtt_max_ms: 9, jitter_ms: 1, ...o })
 
 test('summary: loss, average, maximum, jitter; nothing answered gives nulls and 100% loss', () => {
-  assert.deepEqual(summarize([10, 20, undefined, 10]), { sent: 4, received: 3, loss_pct: 25, rtt_avg_ms: 13.3, rtt_max_ms: 20, jitter_ms: 10 })
-  assert.deepEqual(summarize([undefined, undefined]), { sent: 2, received: 0, loss_pct: 100, rtt_avg_ms: null, rtt_max_ms: null, jitter_ms: null })
+  assert.deepEqual(summarize([10, 20, undefined, 10]), { sent: 4, received: 3, fail_pct: 25, rtt_avg_ms: 13.3, rtt_max_ms: 20, jitter_ms: 10 })
+  assert.deepEqual(summarize([undefined, undefined]), { sent: 2, received: 0, fail_pct: 100, rtt_avg_ms: null, rtt_max_ms: null, jitter_ms: null })
   assert.equal(summarize([3]).jitter_ms, 0)
 })
 
 test('verdict: the nearest problem first; one lost reply is not a problem', () => {
   const ok = stats({})
   assert.equal(verdict(ok, ok, true), '正常')
-  assert.equal(verdict(stats({ received: 19, loss_pct: 5 }), stats({ received: 19, loss_pct: 5 }), true), '正常')
-  assert.match(verdict(stats({ received: 0, loss_pct: 100 }), ok, true), /本机到路由器完全不通/)
+  assert.equal(verdict(stats({ received: 19, fail_pct: 5 }), stats({ received: 19, fail_pct: 5 }), true), '正常')
+  assert.match(verdict(stats({ received: 0, fail_pct: 100 }), ok, true), /本机到路由器完全不通/)
   // A lossy LAN explains a bad internet result too.
-  assert.match(verdict(stats({ received: 16, loss_pct: 20 }), stats({ received: 0, loss_pct: 100 }), true), /本机到路由器丢包.*Wi-Fi/)
-  assert.match(verdict(ok, stats({ received: 0, loss_pct: 100 }), true), /外网不通/)
-  assert.match(verdict(ok, stats({ received: 17, loss_pct: 15 }), true), /外网丢包/)
-  assert.match(verdict(ok, stats({ jitter_ms: 35 }), true), /外网延迟或抖动高/)
+  assert.match(verdict(stats({ received: 16, fail_pct: 20 }), stats({ received: 0, fail_pct: 100 }), true), /本机到路由器的连接时有失败.*Wi-Fi/)
+  assert.match(verdict(ok, stats({ received: 0, fail_pct: 100 }), true), /公网测试地址连不上/)
+  assert.match(verdict(ok, stats({ received: 17, fail_pct: 15 }), true), /公网测试地址的连接时有失败/)
+  assert.match(verdict(ok, stats({ jitter_ms: 35 }), true), /公网测试地址延迟或抖动高/)
   assert.match(verdict(stats({ rtt_avg_ms: 80 }), ok, true), /Wi-Fi/)
   // Not on the router's LAN (a tunnel): no verdict about the home broadband or Wi-Fi, whatever the numbers.
-  assert.match(verdict(stats({ received: 16, loss_pct: 20 }), ok, false), /隧道.*不在路由器的局域网/)
-  assert.match(verdict(stats({ received: 0, loss_pct: 100 }), ok, false), /不通/)
-  for (const internet of [ok, stats({ jitter_ms: 35 }), stats({ received: 0, loss_pct: 100 })]) {
+  assert.match(verdict(stats({ received: 16, fail_pct: 20 }), ok, false), /隧道.*不在路由器的局域网/)
+  assert.match(verdict(stats({ received: 0, fail_pct: 100 }), ok, false), /不通/)
+  for (const internet of [ok, stats({ jitter_ms: 35 }), stats({ received: 0, fail_pct: 100 })]) {
     const v = verdict(stats({ rtt_avg_ms: 260 }), internet, false)
     assert.match(v, /^路由器可以访问。.*不代表家里的宽带/)
     assert.doesNotMatch(v, /运营商|正常/)
@@ -59,7 +59,7 @@ test('measure: an open port answers, a closed one is still reachable, a silent a
   assert.equal((await measure({ host: '127.0.0.1', port }, 2)).received, 2, 'refused means the host answered')
   // TEST-NET-1 (RFC 5737) is never routed: every probe times out or fails, none throws.
   const silent = await measure({ host: '192.0.2.1', port: 9 }, 2)
-  assert.equal(silent.loss_pct, 100)
+  assert.equal(silent.fail_pct, 100)
   assert.equal(silent.rtt_avg_ms, null)
 })
 

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import * as http from 'node:http'
 import * as https from 'node:https'
 import { RouterError } from '../../errors.ts'
+import { bounded } from '../http.ts'
 import type { DriverOptions, Json } from '../../types.ts'
 import { parseXML } from './xml.ts'
 
@@ -19,6 +20,7 @@ export class ZteClient {
   private loggedIn = false
   private user = ''
   private queue: Promise<unknown> = Promise.resolve()
+  private pending = 0
   private idleTimer: NodeJS.Timeout | undefined
   private readonly base: URL
   private readonly opts: DriverOptions
@@ -35,11 +37,14 @@ export class ZteClient {
     return next
   }
 
+  /** The quiet spell before logging out starts only when no read is running or waiting. */
   private armIdleLogout(): void {
     clearTimeout(this.idleTimer)
     const ms = this.opts.idleLogoutMs ?? 60000
-    if (ms > 0 && this.loggedIn) {
-      this.idleTimer = setTimeout(() => void this.logout(), ms)
+    if (ms > 0 && this.loggedIn && this.pending === 0) {
+      this.idleTimer = setTimeout(() => {
+        if (this.pending === 0) void this.logout()
+      }, ms)
       this.idleTimer.unref()
     }
   }
@@ -85,9 +90,7 @@ export class ZteClient {
           }
           const t = res.headers['x_xsrf_token']
           if (typeof t === 'string' && t) this.token = t
-          const chunks: Buffer[] = []
-          res.on('data', (c: Buffer) => chunks.push(c))
-          res.on('end', () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8') }))
+          bounded(req, res, `${url.pathname}${url.search}`, this.opts.timeoutMs ?? 15000, (b) => resolve({ status: res.statusCode ?? 0, body: b.toString('utf8') }))
           res.on('error', reject)
         },
       )
@@ -180,6 +183,8 @@ export class ZteClient {
 
   /** Reads one page tag; logs in when needed and once more if the session looks stale. */
   page(type: string, tag: string, params: Record<string, string> = {}, signal?: AbortSignal): Promise<Record<string, Json>> {
+    clearTimeout(this.idleTimer)
+    this.pending++
     return this.serial(async () => {
       const q = new URLSearchParams({ _type: type, _tag: tag, ...params })
       const path = `/?${q}`
@@ -200,7 +205,10 @@ export class ZteClient {
       if (typeof err === 'string' && err !== 'SUCC') throw new RouterError(`${tag} 失败: ${err}`, 'ROUTER_PAGE_ERROR')
       for (const k of Object.keys(data)) if (k === 'OBJ_GLOBAL_ENV' || k.startsWith('IF_ERROR')) delete data[k]
       return data
-    }).finally(() => this.armIdleLogout())
+    }).finally(() => {
+      this.pending--
+      this.armIdleLogout()
+    })
   }
 
   /** Best-effort logout so the plugin does not keep the router's single admin session. */

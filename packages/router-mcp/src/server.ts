@@ -33,8 +33,8 @@ export function createServer(
       name: t.name,
       description: t.description,
       inputSchema: inputSchema(t.parameters),
-      // Every tool only reads; none sends anything outside the home network.
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      // Every tool only reads; router_diagnose also connects to a public host.
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: t.openWorld === true },
     })),
   }))
 

@@ -131,15 +131,16 @@ export class HuaweiClient {
   }
 
   /** Best-effort logout, the same call the web UI makes, so the plugin does not hold an admin session. */
-  async logout(): Promise<void> {
-    this.session.stop()
-    if (!this.loggedIn) return
-    this.loggedIn = false
-    try {
-      await this.send('POST', '/api/system/user_logout', { csrf: this.csrf ?? null })
-    } catch {
-      // The session expires on its own.
-    }
-    this.cookies.clear()
+  logout(): Promise<void> {
+    return this.session.end(async () => {
+      if (!this.loggedIn) return
+      this.loggedIn = false
+      try {
+        await this.send('POST', '/api/system/user_logout', { csrf: this.csrf ?? null })
+      } catch {
+        // The session expires on its own.
+      }
+      this.cookies.clear()
+    })
   }
 }

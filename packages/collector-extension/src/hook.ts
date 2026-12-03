@@ -48,7 +48,6 @@ if (!w.__dshRouterHook) {
   /** While the gate is on, returns why a request must not be sent. */
   const gateReason = (method: string, url: string, body: string | undefined): string | undefined => {
     if (!w.__dshRouterGate) return undefined
-    if (method.toUpperCase() !== 'GET' && body === '<binary>') return 'unreadable body'
     return isWriteRequest(method, new URL(url, location.href).href, body)
   }
   const reportBlocked = (method: string, url: string, reason: string) =>
