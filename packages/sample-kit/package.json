@@ -2,7 +2,7 @@
   "name": "@dsh-home-router/sample-kit",
   "version": "0.0.0",
   "private": true,
-  "description": "Redaction rules and (later) the sample format shared by dsh-home-router and the collector extension. Never published: consumers bundle it.",
+  "description": "Redactor, sample format, static catalog, write gate and ZIP writer shared by dsh-home-router and the collector extension. Never published: consumers bundle it.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -16,5 +16,6 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.9.0"
-  }
+  },
+  "sideEffects": false
 }

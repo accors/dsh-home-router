@@ -2,10 +2,11 @@
  * Runs in the page's own JavaScript world. Wraps XMLHttpRequest and fetch, and posts every same-origin
  * API exchange to the relay content script. It changes nothing the page sees.
  */
-import type { RawRequest } from '@dsh-home-router/sample-kit'
+import { isWriteRequest, type RawRequest } from '@dsh-home-router/sample-kit'
 import { CHANNEL } from './channel.ts'
 
-const w = window as typeof window & { __dshRouterHook?: boolean }
+/** __dshRouterGate is switched on by the extension only while it browses automatically. */
+const w = window as typeof window & { __dshRouterHook?: boolean; __dshRouterGate?: boolean }
 if (!w.__dshRouterHook) {
   w.__dshRouterHook = true
   const LIMIT = 512 * 1024
@@ -44,6 +45,15 @@ if (!w.__dshRouterHook) {
     window.postMessage({ channel: CHANNEL, req }, location.origin)
   }
 
+  /** While the gate is on, returns why a request must not be sent. */
+  const gateReason = (method: string, url: string, body: string | undefined): string | undefined => {
+    if (!w.__dshRouterGate) return undefined
+    if (method.toUpperCase() !== 'GET' && body === '<binary>') return 'unreadable body'
+    return isWriteRequest(method, new URL(url, location.href).href, body)
+  }
+  const reportBlocked = (method: string, url: string, reason: string) =>
+    window.postMessage({ channel: CHANNEL, blocked: { method, url: new URL(url, location.href).href, reason } }, location.origin)
+
   const proto = XMLHttpRequest.prototype
   const open = proto.open
   const send = proto.send
@@ -54,6 +64,16 @@ if (!w.__dshRouterHook) {
   } as typeof proto.open
   proto.send = function (this: Tagged, body?: Document | XMLHttpRequestBodyInit | null) {
     const info = this.__dshRouter
+    const blockedFor = info && gateReason(info.method, info.url, bodyText(body))
+    if (info && blockedFor) {
+      reportBlocked(info.method, info.url, blockedFor)
+      // Fail the request the way a network error would, so the page's own error handling runs.
+      queueMicrotask(() => {
+        this.dispatchEvent(new ProgressEvent('error'))
+        this.dispatchEvent(new ProgressEvent('loadend'))
+      })
+      return
+    }
     const href = info && target(info.url)
     if (info && href) {
       const t = Date.now()
@@ -74,6 +94,18 @@ if (!w.__dshRouterHook) {
 
   const nativeFetch = window.fetch
   window.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+    try {
+      const url = input instanceof Request ? input.url : String(input)
+      const method = init?.method ?? (input instanceof Request ? input.method : 'GET')
+      const body = init?.body !== undefined ? bodyText(init.body) : input instanceof Request && input.body ? '<binary>' : undefined
+      const why = gateReason(method, url, body)
+      if (why) {
+        reportBlocked(method, url, why)
+        return Promise.reject(new TypeError('Failed to fetch'))
+      }
+    } catch {
+      // never break the page
+    }
     const result = Reflect.apply(nativeFetch, window, [input, init]) as Promise<Response>
     try {
       const href = target(input instanceof Request ? input.url : String(input))

@@ -26,6 +26,8 @@ const README = `This is a router sample pack made by the dsh-home-router collect
 
 manifest.json   型号、固件版本、打码统计 / model, firmware, redaction counts
 requests.jsonl  录到的接口，每行一个请求，已打码 / recorded API requests, one per line, redacted
+catalog.json    从后台前端脚本里读出的页面和接口清单（不含任何数据），以及自动浏览期间拦下的请求
+                pages and endpoints read from the admin page's own scripts (no data), and requests blocked during auto-browse
 
 密码和令牌已替换为 ***；设备名、SSID、宽带账号、序列号已替换为 DEVICE-1、SSID-1 这类假名；
 MAC 地址保留厂商前缀、其余部分替换；公网 IP 替换为文档专用地址段（203.0.113.0/24、2001:db8::/32）。
@@ -60,6 +62,8 @@ export function buildPack(s: Session, opts: FinalizeOptions, extension: { name: 
       truncated: records.filter((r) => r.truncated).length,
     },
     redaction: stats,
+    coverage: s.coverage,
+    ...(s.auto ? { autoBrowse: { pages: s.auto.paths.length, visited: s.auto.index + 1, stoppedBy: s.auto.stoppedBy, blocked: s.blocked.length } } : {}),
   }
   return {
     fileName: `router-sample-${brandGuess}-${stamp(now)}.zip`,
@@ -68,6 +72,9 @@ export function buildPack(s: Session, opts: FinalizeOptions, extension: { name: 
     entries: [
       { name: 'manifest.json', data: JSON.stringify(manifest, null, 2) + '\n' },
       { name: 'requests.jsonl', data: records.map((r) => JSON.stringify(r)).join('\n') + '\n' },
+      ...(s.catalog || s.blocked.length
+        ? [{ name: 'catalog.json', data: JSON.stringify({ catalog: s.catalog ?? null, plan: s.plan ?? null, blocked: s.blocked }, null, 1) + '\n' }]
+        : []),
       { name: 'README.txt', data: README },
     ],
   }

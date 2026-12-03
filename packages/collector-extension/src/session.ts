@@ -1,8 +1,27 @@
 /** The one recording session the extension keeps, in storage.session (memory only). Browser-independent. */
-import type { CapturedRequest, RedactorState } from '@dsh-home-router/sample-kit'
+import type { CapturedRequest, Catalog, Category, PlannedRoute, RedactorState } from '@dsh-home-router/sample-kit'
+
+export interface AutoBrowse {
+  running: boolean
+  paths: string[]
+  /** Index of the page being shown. */
+  index: number
+  startedAt: number
+  stoppedBy?: 'done' | 'covered' | 'user' | 'timeout'
+}
+
+/** A request the write gate kept from being sent, already redacted. */
+export interface Blocked {
+  method: string
+  path: string
+  query: Record<string, string>
+  reason: string
+}
 
 export interface Session {
   origin: string
+  /** The tab recording started in; auto-browse runs there. */
+  tabId: number
   startedAt: number
   stoppedAt?: number
   recording: boolean
@@ -13,6 +32,12 @@ export interface Session {
   bytes: number
   /** Requests dropped because the session was full. */
   dropped: number
+  coverage: Category[]
+  catalogStatus: 'pending' | 'ready' | 'none'
+  catalog?: Catalog
+  plan?: PlannedRoute[]
+  auto?: AutoBrowse
+  blocked: Blocked[]
 }
 
 /** storage.session holds 10 MB in Chrome; leave room for the redactor maps. */
@@ -20,8 +45,9 @@ export const MAX_BYTES = 7 * 1024 * 1024
 /** Polling endpoints repeat; keep the latest few of each. */
 export const KEEP_PER_ENDPOINT = 3
 
-export const newSession = (origin: string, redactor: RedactorState, now = Date.now()): Session => ({
-  origin, startedAt: now, recording: true, redactor, records: [], bytes: 0, dropped: 0,
+export const newSession = (origin: string, redactor: RedactorState, now = Date.now(), tabId = -1): Session => ({
+  origin, tabId, startedAt: now, recording: true, redactor, records: [], bytes: 0, dropped: 0,
+  coverage: [], catalogStatus: 'pending', blocked: [],
 })
 
 const endpointKey = (r: CapturedRequest) =>

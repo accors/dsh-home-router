@@ -52,6 +52,10 @@ export interface SampleManifest {
   structureOnly: boolean
   counts: { requests: number; login: number; truncated: number }
   redaction: RedactionStats
+  /** Which kinds of data the recording contains (devices, wan, wifi, topology, system). */
+  coverage?: string[]
+  /** Present when the collector browsed by itself. */
+  autoBrowse?: { pages: number; visited: number; stoppedBy?: string; blocked: number }
 }
 
 export interface RedactionStats {

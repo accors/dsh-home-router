@@ -1,7 +1,14 @@
-import type { FinalizeOptions, RawRequest } from '@dsh-home-router/sample-kit'
+import type { Category, FinalizeOptions, PlannedRoute, RawRequest } from '@dsh-home-router/sample-kit'
+import type { AutoBrowse } from './session.ts'
 
 export type Message =
   | { type: 'capture'; req: RawRequest }
+  | { type: 'blocked'; req: { method: string; url: string; reason: string } }
+  | { type: 'auto-start'; paths: string[] }
+  | { type: 'auto-stop' }
+  /** From the auto-browse script in the recorded tab. */
+  | { type: 'auto-progress'; index: number }
+  | { type: 'auto-done' }
   | { type: 'status' }
   /** Sent by the popup before asking for the host permission: Firefox may close the popup during the prompt. */
   | { type: 'arm'; tabId: number; origin: string }
@@ -17,6 +24,11 @@ export interface Status {
   requests: number
   bytes: number
   dropped: number
+  coverage: Category[]
+  catalogStatus?: 'pending' | 'ready' | 'none'
+  plan?: PlannedRoute[]
+  auto?: AutoBrowse
+  blocked: number
 }
 
 export type { FinalizeOptions }

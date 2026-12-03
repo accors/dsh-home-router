@@ -3,14 +3,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-type Posted = { channel: string; req: Record<string, unknown> }
+type Posted = { channel: string; req: Record<string, unknown>; blocked?: Record<string, unknown> }
 const posted: Posted[] = []
 
 class FakeXHR {
   status = 0
   responseType = ''
   responseText = ''
-  private listeners: (() => void)[] = []
+  private listeners: { type: string; fn: (e?: Event) => void }[] = []
   private headers: Record<string, string> = {}
   open(_method: string, _url: string) {}
   send(_body?: unknown) {
@@ -18,9 +18,10 @@ class FakeXHR {
     this.status = 200
     this.headers = { 'content-type': 'text/xml' }
     this.responseText = '<r><ParaName>DevName</ParaName><ParaValue>x</ParaValue></r>'
-    queueMicrotask(() => this.listeners.forEach((l) => l()))
+    queueMicrotask(() => this.dispatchEvent(new Event('loadend')))
   }
-  addEventListener(_type: string, l: () => void) { this.listeners.push(l) }
+  addEventListener(type: string, fn: (e?: Event) => void) { this.listeners.push({ type, fn }) }
+  dispatchEvent(e: Event) { this.listeners.filter((l) => l.type === e.type).forEach((l) => l.fn(e)); return true }
   getResponseHeader(k: string) { return this.headers[k] ?? null }
 }
 
@@ -28,6 +29,7 @@ const g = globalThis as Record<string, unknown>
 g.window = globalThis
 g.location = new URL('http://192.168.1.1/index.html#/home')
 g.XMLHttpRequest = FakeXHR
+g.ProgressEvent ??= class extends Event {}
 g.postMessage = (data: Posted, origin: string) => {
   assert.equal(origin, 'http://192.168.1.1')
   posted.push(data)
@@ -73,4 +75,35 @@ test('fetch: same-origin API reported, static files and other origins ignored', 
   ])
   assert.equal(posted[0].req.body, '{"a":1}')
   assert.equal(posted[0].req.response, '{"HostName":"pc"}')
+})
+
+test('write gate (auto-browse only): writes are not sent and are reported, reads pass', async () => {
+  const w = globalThis as { __dshRouterGate?: boolean }
+  posted.length = 0
+  w.__dshRouterGate = true
+  try {
+    const x = new (g.XMLHttpRequest as typeof FakeXHR)()
+    let failed = false
+    x.addEventListener('error', () => { failed = true })
+    x.open('POST', '/?_type=vueData&_tag=localnet_lan_info_lua')
+    x.send('IF_ACTION=Apply&AliasName=pc')
+    const ok = new (g.XMLHttpRequest as typeof FakeXHR)()
+    ok.open('POST', '/?_type=vueData&_tag=localnet_lan_info_lua')
+    ok.send('IF_ACTION=POLL')
+    await assert.rejects(fetch('/cgi-bin/reboot', { method: 'POST' }))
+    await settle()
+    assert.ok(failed, 'the page sees a network error')
+    assert.equal(x.status, 0, 'the write never reached the router')
+    assert.equal(ok.status, 200, 'reads still go out')
+    const blocked = posted.filter((p) => p.blocked).map((p) => p.blocked!)
+    assert.deepEqual(blocked.map((b) => [b.method, b.reason]), [['POST', 'IF_ACTION=Apply'], ['POST', 'path /cgi-bin/reboot']])
+  } finally {
+    w.__dshRouterGate = false
+  }
+  posted.length = 0
+  const x = new (g.XMLHttpRequest as typeof FakeXHR)()
+  x.open('POST', '/?_type=vueData&_tag=lan')
+  x.send('IF_ACTION=Apply')
+  await settle()
+  assert.equal(x.status, 200, 'without auto-browse nothing is blocked')
 })

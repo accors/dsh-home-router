@@ -2,7 +2,7 @@
 import { createZip, type FinalizeOptions } from '@dsh-home-router/sample-kit'
 import { ext } from './api.ts'
 import { confirmButton, h } from './dom.ts'
-import { lang, t } from './i18n.ts'
+import { catLabel, lang, t } from './i18n.ts'
 import type { Message } from './messages.ts'
 import { buildPack, type Pack } from './pack.ts'
 import type { Session } from './session.ts'
@@ -52,8 +52,13 @@ async function render() {
     h('p', { textContent: t('pvIntro') }),
     h('div', { class: 'box' },
       h('div', { textContent: t('pvSummary', { n: m.counts.requests, b: m.brandGuess, m: m.model ?? t('unknown'), f: m.firmware ?? t('unknown') }) }),
-      h('div', { class: 'muted', textContent: t('pvStats', { s: st.secrets, p: pseudonyms, mac: st.macs, v4: st.ipv4, v6: st.ipv6, bs: st.backscan, ex: st.extra }) })),
+      h('div', { class: 'muted', textContent: t('pvStats', { s: st.secrets, p: pseudonyms, mac: st.macs, v4: st.ipv4, v6: st.ipv6, bs: st.backscan, ex: st.extra }) }),
+      h('div', { class: 'muted', textContent: t('pvCoverage', { c: s.coverage.map(catLabel).join('、') || '—' }) })),
   ]
+  if (s.blocked.length) {
+    parts.push(h('div', { class: 'box' }, h('strong', { textContent: t('pvBlockedTitle') }),
+      ...s.blocked.map((b) => h('div', {}, h('code', { textContent: `${b.method} ${b.path}?${new URLSearchParams(b.query)}` }), h('span', { class: 'muted', textContent: ` ${b.reason}` })))))
+  }
 
   if (finalized.warnings.length) {
     const list = h('div', { class: 'row' })

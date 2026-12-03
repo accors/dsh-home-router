@@ -7,6 +7,7 @@ if (!g.__dshRouterRelay) {
   g.__dshRouterRelay = true
   window.addEventListener('message', (e: MessageEvent) => {
     if (e.source !== window || e.data?.channel !== CHANNEL) return
-    ext.runtime.sendMessage({ type: 'capture', req: e.data.req }).catch(() => {})
+    const msg = e.data.blocked ? { type: 'blocked', req: e.data.blocked } : { type: 'capture', req: e.data.req }
+    ext.runtime.sendMessage(msg).catch(() => {})
   })
 }
