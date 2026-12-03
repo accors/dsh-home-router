@@ -1,14 +1,16 @@
 // Bundles the server into one file, the MCP SDK and the workspace packages included,
 // so `npx home-router-mcp` installs nothing else.
 import { chmodSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const root = new URL('..', import.meta.url)
 const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
-const out = new URL('lib/cli.js', root).pathname
+// fileURLToPath, not URL.pathname: on Windows the latter is "/C:/..." and esbuild cannot find it.
+const out = fileURLToPath(new URL('lib/cli.js', root))
 
 await build({
-  entryPoints: [new URL('src/cli.ts', root).pathname],
+  entryPoints: [fileURLToPath(new URL('src/cli.ts', root))],
   outfile: out,
   bundle: true,
   format: 'esm',

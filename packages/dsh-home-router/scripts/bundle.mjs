@@ -1,11 +1,13 @@
 // Bundles both halves into lib/. Workspace packages (@dsh-home-router/*) are inlined so the published
 // package has no dependency the user must install; dsh's own packages stay external (peer dependencies).
 import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const root = new URL('..', import.meta.url)
 const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
-const src = (p) => new URL(p, root).pathname
+// fileURLToPath, not URL.pathname: on Windows the latter is "/C:/..." and esbuild cannot find it.
+const src = (p) => fileURLToPath(new URL(p, root))
 
 // Host half: one ESM file for dsh's Loader.
 await build({
