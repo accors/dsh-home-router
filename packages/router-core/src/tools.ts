@@ -2,7 +2,7 @@
  * The read-only router tools, independent of any agent framework: name, description, parameters,
  * output shape and what they do. The dsh plugin and the MCP server only adapt these.
  */
-import { redact } from '@dsh-home-router/sample-kit'
+import { maskIdentifiers, redact } from '@dsh-home-router/sample-kit'
 import { DRIVERS } from './drivers/index.ts'
 import type { RouterSession } from './session.ts'
 import type { Json } from './types.ts'
@@ -30,7 +30,7 @@ const json = (v: unknown) => v as Json
 
 const rawHints = Object.values(DRIVERS).map((d) => d.rawHint).join(' ')
 
-export const TOOLS: readonly ToolSpec[] = [
+const SPECS: readonly ToolSpec[] = [
   {
     name: 'router_status',
     description: '家用路由器总览：WAN 是否联网、实时上下行速率（Kbps）、在线设备数、Mesh 节点数，以及所用驱动（driver）、它支持的查询（capabilities）和驱动是否尚未经真机验证（experimental，为 true 时字段含义可能有误，结论应谨慎）。了解家里网络整体情况时先调用它；不在 capabilities 里的查询这个品牌没有适配，改用 router_raw。',
@@ -117,6 +117,15 @@ export const TOOLS: readonly ToolSpec[] = [
     },
   },
 ]
+
+/**
+ * Every result passes through maskIdentifiers: serial numbers and public IP addresses are masked before they
+ * reach the model. MACs, names and LAN addresses stay, since router_device looks devices up by MAC.
+ */
+export const TOOLS: readonly ToolSpec[] = SPECS.map((spec) => ({
+  ...spec,
+  execute: async (s, args, signal) => maskIdentifiers(await spec.execute(s, args, signal)),
+}))
 
 /**
  * Checks arguments against a tool's parameters, for hosts that do not validate them before calling.

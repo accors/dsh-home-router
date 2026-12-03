@@ -1,20 +1,21 @@
 /**
  * Read-only data route for the router tab in dsh's right sidebar. dsh lets only the owner reach exact
  * routes (403 for anyone else). It shares the tools' session, so the panel and the agent use one login.
+ * It reads the driver directly rather than through the tools: the panel stays on this machine, so it shows
+ * the unmasked values the tools hide from the model.
  */
-import { RouterError, TOOLS, type Json, type RouterSession } from '@dsh-home-router/core'
+import { RouterError, type Json, type RouterSession } from '@dsh-home-router/core'
 import { OVERVIEW_PATH } from './client/ids.ts'
 import type { Overview } from './client/overview.ts'
 
 
-const tool = (name: string) => TOOLS.find((t) => t.name === name)!
-
 export async function readOverview(session: RouterSession, signal?: AbortSignal): Promise<Overview> {
   try {
     // One after the other: routers often keep a single admin session, and the session queues anyway.
-    const status = await tool('router_status').execute(session, {}, signal)
-    const devices = await tool('router_devices').execute(session, {}, signal)
-    return { ok: true, status, devices, at: Date.now() }
+    const { def, driver } = await session.resolve(signal)
+    const status = { ...(await driver.status(signal)), driver: def.id, capabilities: [...def.capabilities], experimental: def.experimental }
+    const list = await driver.devices(false, signal)
+    return { ok: true, status: status as Json, devices: { count: list.length, devices: list } as Json, at: Date.now() }
   } catch (err) {
     if (err instanceof RouterError) return { ok: false, code: err.code, message: err.message }
     throw err

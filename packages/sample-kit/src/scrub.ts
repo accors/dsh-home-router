@@ -18,7 +18,7 @@ const PREFIX: Record<Category, string> = {
 }
 
 /** Version and model fields the maintainer needs; never rewritten, not even by the IP pattern. */
-const KEEP_KEY = /model|softwarever|hardwarever|firmware|version|^ver$|manufacturer|productclass/i
+export const KEEP_KEY = /model|softwarever|hardwarever|firmware|version|^ver$|manufacturer|productclass/i
 const MODEL_KEY = /^(modelname|productmodel|productclass)$/i
 const FIRMWARE_KEY = /^(softwarever|softwareversion|firmware|firmwareversion|fwver|swver)$/i
 
@@ -291,7 +291,7 @@ const xmlEscape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const xmlUnescape = (s: string) =>
   s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_m, d: string) => String.fromCodePoint(Number(d))).replace(/&amp;/g, '&')
 
-function isPublicV4([a, b]: number[]): boolean {
+export function isPublicV4([a, b]: number[]): boolean {
   if (a === 0 || a === 10 || a === 127 || a >= 224) return false
   // Carrier-grade NAT (100.64.0.0/10) is masked too: it is the WAN side and says which ISP network you sit in.
   if (a === 169 && b === 254) return false
