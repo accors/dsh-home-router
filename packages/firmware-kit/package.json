@@ -1,0 +1,18 @@
+{
+  "name": "@dsh-home-router/firmware-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Maintainer tool: reads an unpacked router firmware root filesystem and lists its admin pages and API endpoints (read/write, data categories), to start a driver without the device.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "firmware-kit": "./src/cli.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "@dsh-home-router/sample-kit": "workspace:*",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

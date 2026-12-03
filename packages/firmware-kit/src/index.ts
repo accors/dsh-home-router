@@ -1,0 +1,31 @@
+import { CATEGORIES, type Category } from '@dsh-home-router/sample-kit'
+import { analyzeOpenwrt } from './analyzers/openwrt.ts'
+import { Rootfs } from './fs.ts'
+import { SCHEMA_VERSION, type Endpoint, type FirmwareCatalog, type FirmwareInfo, type Finding } from './types.ts'
+
+export * from './types.ts'
+export { Rootfs } from './fs.ts'
+
+const ANALYZERS: ((fs: Rootfs) => Finding | undefined)[] = [analyzeOpenwrt]
+
+export function analyze(root: string, source?: FirmwareInfo['source']): FirmwareCatalog {
+  const fs = new Rootfs(root)
+  const findings = ANALYZERS.map((a) => a(fs)).filter((f): f is Finding => !!f)
+  const endpoints = new Map<string, Endpoint>()
+  for (const f of findings) for (const e of f.endpoints) endpoints.set(`${e.kind}:${e.name}`, e)
+  const list = [...endpoints.values()]
+  const coverage = Object.fromEntries(CATEGORIES.map((c) => [c,
+    list.filter((e) => e.categories.includes(c) && (e.access === 'read' || e.access === 'both')).map((e) => e.name),
+  ])) as Record<Category, string[]>
+  const uci = findings.find((f) => f.uci)?.uci
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    kind: 'firmware-catalog',
+    firmware: { ...Object.assign({}, ...findings.map((f) => f.firmware ?? {})), ...(source ? { source } : {}) },
+    stacks: findings.map((f) => f.stack),
+    pages: findings.flatMap((f) => f.pages),
+    endpoints: list,
+    ...(uci ? { uci } : {}),
+    coverage,
+  }
+}

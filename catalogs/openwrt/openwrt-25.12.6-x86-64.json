@@ -1,0 +1,1805 @@
+{
+ "schemaVersion": 1,
+ "kind": "firmware-catalog",
+ "firmware": {
+  "vendor": "OpenWrt",
+  "version": "25.12.6",
+  "target": "x86/64",
+  "source": {
+   "url": "https://downloads.openwrt.org/releases/25.12.6/targets/x86/64/openwrt-25.12.6-x86-64-generic-targz-rootfs.tar.gz",
+   "sha256": "d09cb68dd78a7f7b1c4ed788ad42162e07ec094b20f66b382cd4f91c9443970f"
+  }
+ },
+ "stacks": [
+  "openwrt-ubus"
+ ],
+ "pages": [
+  {
+   "path": "admin/network/dhcp",
+   "title": "DHCP",
+   "view": "view:network/dhcp",
+   "acl": [
+    "luci-mod-network-dhcp"
+   ]
+  },
+  {
+   "path": "admin/network/diagnostics",
+   "title": "Diagnostics",
+   "view": "view:network/diagnostics",
+   "acl": [
+    "luci-mod-network-diagnostics"
+   ]
+  },
+  {
+   "path": "admin/network/dns",
+   "title": "DNS",
+   "view": "view:network/dns",
+   "acl": [
+    "luci-mod-network-dns"
+   ]
+  },
+  {
+   "path": "admin/network/firewall/custom",
+   "title": "Custom Rules",
+   "view": "view:firewall/custom"
+  },
+  {
+   "path": "admin/network/firewall/forwards",
+   "title": "Port Forwards",
+   "view": "view:firewall/forwards"
+  },
+  {
+   "path": "admin/network/firewall/ipsets",
+   "title": "IP Sets",
+   "view": "view:firewall/ipsets"
+  },
+  {
+   "path": "admin/network/firewall/rules",
+   "title": "Traffic Rules",
+   "view": "view:firewall/rules"
+  },
+  {
+   "path": "admin/network/firewall/snats",
+   "title": "NAT Rules",
+   "view": "view:firewall/snats"
+  },
+  {
+   "path": "admin/network/firewall/zones",
+   "title": "General Settings",
+   "view": "view:firewall/zones"
+  },
+  {
+   "path": "admin/network/network",
+   "title": "Interfaces",
+   "view": "view:network/interfaces",
+   "acl": [
+    "luci-mod-network-config"
+   ]
+  },
+  {
+   "path": "admin/network/routes",
+   "title": "Routing",
+   "view": "view:network/routes",
+   "acl": [
+    "luci-mod-network-config"
+   ]
+  },
+  {
+   "path": "admin/network/switch",
+   "title": "Switch",
+   "view": "view:network/switch",
+   "acl": [
+    "luci-mod-network-config"
+   ]
+  },
+  {
+   "path": "admin/network/wireless",
+   "title": "Wireless",
+   "view": "view:network/wireless",
+   "acl": [
+    "luci-mod-network-config"
+   ]
+  },
+  {
+   "path": "admin/status/channel_analysis",
+   "title": "Channel Analysis",
+   "view": "view:status/channel_analysis",
+   "acl": [
+    "luci-mod-status-channel_analysis"
+   ]
+  },
+  {
+   "path": "admin/status/iptables",
+   "title": "Firewall",
+   "view": "view:status/iptables",
+   "acl": [
+    "luci-mod-status-firewall"
+   ]
+  },
+  {
+   "path": "admin/status/logs/dmesg",
+   "title": "Kernel Log",
+   "view": "view:status/dmesg"
+  },
+  {
+   "path": "admin/status/logs/syslog",
+   "title": "System Log",
+   "view": "view:status/syslog"
+  },
+  {
+   "path": "admin/status/nftables",
+   "title": "Firewall",
+   "view": "view:status/nftables",
+   "acl": [
+    "luci-mod-status-firewall"
+   ]
+  },
+  {
+   "path": "admin/status/nftables/iptables",
+   "view": "view:status/iptables"
+  },
+  {
+   "path": "admin/status/overview",
+   "title": "Overview",
+   "view": "template:admin_status/index",
+   "acl": [
+    "luci-mod-status-index"
+   ]
+  },
+  {
+   "path": "admin/status/processes",
+   "title": "Processes",
+   "view": "view:status/processes",
+   "acl": [
+    "luci-mod-status-processes"
+   ]
+  },
+  {
+   "path": "admin/status/realtime/bandwidth",
+   "title": "Bandwidth",
+   "view": "view:status/bandwidth"
+  },
+  {
+   "path": "admin/status/realtime/connections",
+   "title": "Connections",
+   "view": "view:status/connections"
+  },
+  {
+   "path": "admin/status/realtime/load",
+   "title": "Load",
+   "view": "view:status/load"
+  },
+  {
+   "path": "admin/status/realtime/wireless",
+   "title": "Wireless",
+   "view": "view:status/wireless"
+  },
+  {
+   "path": "admin/status/routes",
+   "title": "Routing",
+   "view": "view:status/routes",
+   "acl": [
+    "luci-mod-status-routes"
+   ]
+  },
+  {
+   "path": "admin/status/routesj",
+   "title": "Routing",
+   "view": "view:status/routesj",
+   "acl": [
+    "luci-mod-status-routes-json"
+   ]
+  },
+  {
+   "path": "admin/system/admin/dropbear",
+   "title": "SSH Access",
+   "view": "view:system/dropbear",
+   "acl": [
+    "luci-mod-system-ssh"
+   ]
+  },
+  {
+   "path": "admin/system/admin/password",
+   "title": "Router Password",
+   "view": "view:system/password",
+   "acl": [
+    "luci-mod-system-config"
+   ]
+  },
+  {
+   "path": "admin/system/admin/repokeys",
+   "title": "Repo Public Keys",
+   "view": "view:system/repokeys",
+   "acl": [
+    "luci-mod-system-repokeys"
+   ]
+  },
+  {
+   "path": "admin/system/admin/sshkeys",
+   "title": "SSH-Keys",
+   "view": "view:system/sshkeys",
+   "acl": [
+    "luci-mod-system-ssh"
+   ]
+  },
+  {
+   "path": "admin/system/admin/uhttpd",
+   "title": "HTTP(S) Access",
+   "view": "view:system/uhttpd",
+   "acl": [
+    "luci-mod-system-uhttpd"
+   ]
+  },
+  {
+   "path": "admin/system/attendedsysupgrade/configuration",
+   "title": "Configuration",
+   "view": "view:attendedsysupgrade/configuration"
+  },
+  {
+   "path": "admin/system/attendedsysupgrade/overview",
+   "title": "Overview",
+   "view": "view:attendedsysupgrade/overview"
+  },
+  {
+   "path": "admin/system/crontab",
+   "title": "Scheduled Tasks",
+   "view": "view:system/crontab",
+   "acl": [
+    "luci-mod-system-cron"
+   ]
+  },
+  {
+   "path": "admin/system/flash",
+   "title": "Backup / Flash Firmware",
+   "view": "view:system/flash",
+   "acl": [
+    "luci-mod-system-flash"
+   ]
+  },
+  {
+   "path": "admin/system/leds",
+   "title": "LED Configuration",
+   "view": "view:system/leds",
+   "acl": [
+    "luci-mod-system-config"
+   ]
+  },
+  {
+   "path": "admin/system/mounts",
+   "title": "Mount Points",
+   "view": "view:system/mounts",
+   "acl": [
+    "luci-mod-system-mounts"
+   ]
+  },
+  {
+   "path": "admin/system/package-manager",
+   "title": "Software",
+   "view": "view:package-manager",
+   "acl": [
+    "luci-app-package-manager"
+   ]
+  },
+  {
+   "path": "admin/system/reboot",
+   "title": "Reboot",
+   "view": "view:system/reboot",
+   "acl": [
+    "luci-mod-system-reboot"
+   ]
+  },
+  {
+   "path": "admin/system/startup",
+   "title": "Startup",
+   "view": "view:system/startup",
+   "acl": [
+    "luci-mod-system-init"
+   ]
+  },
+  {
+   "path": "admin/system/system",
+   "title": "System",
+   "view": "view:system/system",
+   "acl": [
+    "luci-mod-system-config"
+   ]
+  }
+ ],
+ "endpoints": [
+  {
+   "kind": "ubus",
+   "name": "dsl.metrics",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "file.exec",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "file.list",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "file.lstat",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "file.read",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "file.remove",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "file.stat",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "file.write",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "fingerprint.fingerprint",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/status/overview",
+    "admin/status/routes",
+    "admin/status/routesj"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "hostapd.*.del_client",
+   "access": "write",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "hostapd.*.wps_cancel",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "hostapd.*.wps_start",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "hostapd.*.wps_status",
+   "access": "write",
+   "categories": [
+    "system"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "iwinfo.assoclist",
+   "access": "read",
+   "categories": [
+    "devices",
+    "wifi"
+   ],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/overview",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "iwinfo.countrylist",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/wireless"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "iwinfo.freqlist",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/wireless",
+    "admin/status/channel_analysis"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "iwinfo.info",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "admin/status/channel_analysis"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "iwinfo.scan",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/overview",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "iwinfo.txpowerlist",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/wireless"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "log.read",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/logs/syslog"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci-rpc.getBoardJSON",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/overview",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci-rpc.getDHCPLeases",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/status/overview",
+    "admin/status/realtime/connections"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci-rpc.getDUIDHints",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci-rpc.getHostHints",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/overview",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci-rpc.getNetworkDevices",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/overview",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/wireless",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci-rpc.getWirelessDevices",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/overview",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getBlockDevices",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/system/mounts"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getBuiltinEthernetPorts",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "admin/status/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getConntrackHelpers",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/zones"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getConntrackList",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/realtime/connections"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getFeatures",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getInitList",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getLEDs",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/system/leds"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getMountPoints",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/overview",
+    "admin/system/mounts",
+    "admin/system/package-manager"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getOdhcp6cStats",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getProcessList",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/processes"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getRealtimeStats",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/connections",
+    "admin/status/realtime/load",
+    "admin/status/realtime/wireless"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getSwconfigFeatures",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/switch"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getSwconfigPortState",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "admin/network/switch"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getTimezones",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getUSBDevices",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getUnixtime",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/overview",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.getVersion",
+   "access": "read",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "admin/status/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.setBlockDetect",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/system/mounts"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.setInitAction",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.setLocaltime",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "luci.setPassword",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/system/admin/password"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "network.device.status",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "admin/network/network",
+    "admin/status/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "network.get_proto_handlers",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/overview",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "network.interface.dump",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/overview",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "network.rrdns.lookup",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/realtime/connections"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "rc.init",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "rc.list",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "rpc-sys.packagelist",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/system/attendedsysupgrade/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "rpc-sys.upgrade_start",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/system/attendedsysupgrade/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "service.list",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "session.access",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/dns",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/overview",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "session.login",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "system.board",
+   "access": "read",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "admin/status/overview",
+    "admin/system/attendedsysupgrade/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "system.info",
+   "access": "read",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "admin/status/overview"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "system.reboot",
+   "access": "write",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "admin/system/reboot"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "system.validate_firmware_image",
+   "access": "write",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "admin/system/flash"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.add",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.apply",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.changes",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.commit",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.confirm",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.delete",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.get",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.order",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.rename",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/wireless"
+   ]
+  },
+  {
+   "kind": "ubus",
+   "name": "uci.set",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/dhcp",
+    "admin/network/diagnostics",
+    "admin/network/dns",
+    "admin/network/firewall/custom",
+    "admin/network/firewall/forwards",
+    "admin/network/firewall/ipsets",
+    "admin/network/firewall/rules",
+    "admin/network/firewall/snats",
+    "admin/network/firewall/zones",
+    "admin/network/network",
+    "admin/network/routes",
+    "admin/network/switch",
+    "admin/network/wireless",
+    "admin/status/channel_analysis",
+    "admin/status/iptables",
+    "admin/status/logs/dmesg",
+    "admin/status/logs/syslog",
+    "admin/status/nftables",
+    "admin/status/nftables/iptables",
+    "admin/status/overview",
+    "admin/status/processes",
+    "admin/status/realtime/bandwidth",
+    "admin/status/realtime/wireless",
+    "admin/status/routes",
+    "admin/status/routesj",
+    "admin/system/admin/dropbear",
+    "admin/system/admin/password",
+    "admin/system/admin/repokeys",
+    "admin/system/admin/sshkeys",
+    "admin/system/admin/uhttpd",
+    "admin/system/attendedsysupgrade/configuration",
+    "admin/system/attendedsysupgrade/overview",
+    "admin/system/crontab",
+    "admin/system/flash",
+    "admin/system/leds",
+    "admin/system/mounts",
+    "admin/system/package-manager",
+    "admin/system/reboot",
+    "admin/system/startup",
+    "admin/system/system"
+   ]
+  }
+ ],
+ "uci": {
+  "read": [
+   "attendedsysupgrade",
+   "dhcp",
+   "dropbear",
+   "firewall",
+   "fstab",
+   "luci",
+   "network",
+   "system",
+   "uhttpd",
+   "wireless"
+  ],
+  "write": [
+   "attendedsysupgrade",
+   "dhcp",
+   "dropbear",
+   "firewall",
+   "fstab",
+   "luci",
+   "network",
+   "system",
+   "uhttpd",
+   "wireless"
+  ]
+ },
+ "coverage": {
+  "devices": [
+   "iwinfo.assoclist",
+   "luci-rpc.getDHCPLeases",
+   "luci-rpc.getHostHints"
+  ],
+  "wan": [
+   "network.interface.dump"
+  ],
+  "wifi": [
+   "iwinfo.assoclist",
+   "iwinfo.info",
+   "luci-rpc.getWirelessDevices"
+  ],
+  "ports": [
+   "luci-rpc.getNetworkDevices",
+   "luci.getBuiltinEthernetPorts",
+   "luci.getSwconfigPortState",
+   "network.device.status"
+  ],
+  "topology": [],
+  "system": [
+   "luci.getVersion",
+   "system.board",
+   "system.info"
+  ]
+ }
+}
