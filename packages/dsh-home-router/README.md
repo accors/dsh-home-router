@@ -3,7 +3,7 @@
 [DeepSeek Harness（dsh）](https://github.com/deepseek-ai/deepseek-harness) 插件：让 Agent 只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。
 
 - 调用路由器自带的 Web 管理接口，不改固件、不需要 SSH/Telnet、不经过云端。
-- 按品牌切换驱动，所有品牌返回同一套字段（速率 Kbps、流量字节、时长秒）。目前支持中兴（ZTE）新版管理界面。
+- 按品牌切换驱动，所有品牌返回同一套字段（速率 Kbps、流量字节、时长秒）。目前支持中兴（ZTE）新版管理界面；TP-Link 和小米为实验性驱动，按官方固件编写，尚未在真机上验证。
 - **只读**：不会修改路由器任何设置。密码类字段在返回给模型前一律打码。
 
 ## 工具
@@ -72,6 +72,8 @@ chmod 600 ~/.config/home-router/.env
 | 驱动 | 说明 | 已验证 |
 |---|---|---|
 | `zte` | 中兴新版 Vue 管理界面（2022 年以后的大多数 Wi-Fi 6/7 家用路由器）。旧版界面、光猫、5G CPE 不支持 | 一台中兴 Mesh 路由器，含 Mesh 子节点 |
+| `tplink` | 实验性。TP-Link 易展 XDR / 7DR 系列等 tplogin.cn 新版界面（`/stok=…/ds` 接口）；非 Linux 的老机型不支持。网口状态需要固件提供 `port_manage` | 按官方固件编写：XDR3010 V8、XDR6010 V2、XDR6060 V1、XDR6080 V1，未经真机验证 |
+| `xiaomi` | 实验性。小米 / Redmi 路由器网页后台（AX、BE 系列）。网口状态尚未适配 | 按官方固件编写：AX3000T、AX6000、BE3600、BE10000 Pro，未经真机验证 |
 
 某个页面在你的型号上不存在时，工具返回 `ROUTER_NOT_SUPPORTED`。欢迎提交 issue 反馈型号，或贡献其他品牌的驱动。
 

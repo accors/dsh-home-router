@@ -1,6 +1,8 @@
 /** Driver ids and labels only, safe to import from the browser half. */
 export const DRIVER_LABELS: Record<string, string> = {
   zte: '中兴 ZTE（新版 Web 管理界面）',
+  tplink: 'TP-Link 易展 / 7DR 系列（实验性）',
+  xiaomi: '小米 / Redmi（实验性）',
 }
 
 /** Settings entry id in cordis.patch.yml; the browser half edits this entry's form. */

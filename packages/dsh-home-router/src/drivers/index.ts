@@ -1,5 +1,7 @@
 import type { DriverDefinition } from '../types.ts'
+import { tplink } from './tplink/index.ts'
+import { xiaomi } from './xiaomi/index.ts'
 import { zte } from './zte/index.ts'
 
 /** Every supported brand, keyed by the id the `driver` setting takes. */
-export const DRIVERS: Record<string, DriverDefinition> = { [zte.id]: zte }
+export const DRIVERS: Record<string, DriverDefinition> = { [zte.id]: zte, [tplink.id]: tplink, [xiaomi.id]: xiaomi }
