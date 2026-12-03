@@ -8,7 +8,7 @@
   "bin": { "firmware-kit": "./src/cli.ts" },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --test test/"
+    "test": "node --test \"test/*.test.ts\""
   },
   "devDependencies": {
     "@dsh-home-router/sample-kit": "workspace:*",

@@ -32,7 +32,7 @@
   "scripts": {
     "build": "tsc -b && tsc -p tsconfig.client.json && node scripts/bundle.mjs",
     "typecheck": "tsc -b && tsc -p tsconfig.client.json",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.ts\"",
     "prepack": "pnpm run build"
   },
   "dsh": {

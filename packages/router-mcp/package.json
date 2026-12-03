@@ -29,7 +29,7 @@
   "scripts": {
     "build": "tsc -b && node scripts/bundle.mjs",
     "typecheck": "tsc -b",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.ts\"",
     "prepack": "pnpm run build"
   },
   "devDependencies": {
