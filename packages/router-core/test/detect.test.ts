@@ -103,3 +103,33 @@ test('session: auto detects once, then router_status names the driver and its ca
   session.close()
   await s.close()
 })
+
+test('session: when the address answers like another brand, the next call detects again', async () => {
+  const xiaomiApi: Record<string, Page> = {
+    ...FINGERPRINTS.xiaomi,
+    '/cgi-bin/luci/api/xqsystem/login': [200, JSON.stringify({ code: 0, token: 'tok' })],
+    '/cgi-bin/luci/;stok=tok/api/misystem/status': [200, JSON.stringify({ code: 0, count: { online: 3 } })],
+    '/cgi-bin/luci/;stok=tok/api/xqnetwork/wan_info': [200, JSON.stringify({ code: 0, info: { uptime: 50 } })],
+  }
+  const pages: Record<string, Page> = { ...xiaomiApi }
+  const s = await site(pages)
+  const env = join(mkdtempSync(join(tmpdir(), 'router-redetect-')), '.env')
+  writeFileSync(env, `ROUTER_URL=${s.url}\nROUTER_PASSWORD=pw\n`)
+  const session = createSession(() => resolveSettings({ envFile: env, idleLogoutMs: 0 }, undefined, {}))
+  const tool = (name: string) => TOOLS.find((t) => t.name === name)!
+  const logins = () => s.seen.filter((r) => r.includes('xqsystem/login')).length
+
+  assert.equal((await tool('router_status').execute(session, {}) as { driver: string }).driver, 'xiaomi')
+  // A page this model lacks: detection runs again, finds the same brand and keeps the logged-in driver.
+  await assert.rejects(tool('router_ports').execute(session, {}), { code: 'ROUTER_NOT_SUPPORTED' })
+  assert.equal((await tool('router_status').execute(session, {}) as { driver: string }).driver, 'xiaomi')
+  assert.equal(logins(), 1)
+
+  // The address now belongs to a Huawei router.
+  for (const k of Object.keys(pages)) delete pages[k]
+  Object.assign(pages, FINGERPRINTS.huawei)
+  await assert.rejects(tool('router_status').execute(session, {}))
+  assert.equal((await session.resolve()).def.id, 'huawei')
+  session.close()
+  await s.close()
+})

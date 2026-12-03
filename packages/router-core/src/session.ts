@@ -1,6 +1,11 @@
-/** Keeps one driver per effective settings and detects the brand once per address when the driver is "auto". */
+/**
+ * Keeps one driver per effective settings and detects the brand once per address when the driver is "auto".
+ * A detected driver that later answers as if the router were another brand drops the detection, so the next
+ * call detects again: the address may now belong to a different router.
+ */
 import { createHash } from 'node:crypto'
 import { detectDriver } from './drivers/detect.ts'
+import { RouterError } from './errors.ts'
 import type { Resolved } from './settings.ts'
 import type { DriverDefinition, RouterDriver } from './types.ts'
 
@@ -11,6 +16,21 @@ export interface RouterSession {
   close(): void
 }
 
+/** Errors that can mean "this is not the brand we took it for". */
+const WRONG_BRAND = new Set(['ROUTER_HTTP', 'ROUTER_NOT_SUPPORTED'])
+
+/** Runs every driver call through `onError` first. */
+function watched(driver: RouterDriver, onError: (err: unknown) => void): RouterDriver {
+  const out = {} as Record<string, unknown>
+  for (const [k, fn] of Object.entries(driver) as [string, (...a: unknown[]) => Promise<unknown>][]) {
+    out[k] = (...args: unknown[]) => fn(...args).catch((err) => {
+      onError(err)
+      throw err
+    })
+  }
+  return out as unknown as RouterDriver
+}
+
 export function createSession(load: () => Promise<Resolved>): RouterSession {
   let current: { key: string; def: DriverDefinition; driver: RouterDriver } | undefined
   let detected: { key: string; def: DriverDefinition } | undefined
@@ -19,6 +39,7 @@ export function createSession(load: () => Promise<Resolved>): RouterSession {
     async resolve(signal) {
       const { driver: chosen, options } = await load()
       let def = chosen
+      const auto = !def
       if (!def) {
         const where = JSON.stringify([options.url, options.insecure])
         if (detected?.key !== where) detected = { key: where, def: await detectDriver(options, signal) }
@@ -27,7 +48,16 @@ export function createSession(load: () => Promise<Resolved>): RouterSession {
       const key = createHash('sha256').update(JSON.stringify([def.id, options])).digest('hex')
       if (current?.key !== key) {
         void current?.driver.close()
-        current = { key, def, driver: def.create(options) }
+        const driver = def.create(options)
+        current = {
+          key,
+          def,
+          driver: auto
+            ? watched(driver, (err) => {
+              if (err instanceof RouterError && WRONG_BRAND.has(err.code)) detected = undefined
+            })
+            : driver,
+        }
       }
       return current
     },
