@@ -21,8 +21,12 @@ const manifestInfo = () => {
   return { name: m.name, version: m.version }
 }
 
+/** Which records' content the user has opened; kept across redraws. */
+const opened = new Set<string>()
+
 function recordRow(r: Pack['finalized']['records'][number]) {
   const query = new URLSearchParams(r.query).toString()
+  const key = `${r.t} ${r.method} ${r.path}?${query}`
   const content = [r.form && `form: ${JSON.stringify(r.form, null, 1)}`, r.body].filter(Boolean).join('\n\n')
   return h('tr', {},
     h('td', {}, h('code', { textContent: r.method })),
@@ -30,7 +34,7 @@ function recordRow(r: Pack['finalized']['records'][number]) {
       h('code', { textContent: `${r.path}${query ? `?${query}` : ''}` }),
       r.login && h('span', { class: 'tag', textContent: t('pvLogin') }),
       r.truncated && h('span', { class: 'tag', textContent: t('pvTruncated') }),
-      content && h('details', {}, h('summary', { class: 'muted', textContent: `${t('pvShow')} (${content.length})` }),
+      content && h('details', { open: opened.has(key), ontoggle: (e: Event) => { if ((e.target as HTMLDetailsElement).open) opened.add(key); else opened.delete(key) } }, h('summary', { class: 'muted', textContent: `${t('pvShow')} (${content.length})` }),
         h('pre', { textContent: content.length > SHOW_LIMIT ? `${content.slice(0, SHOW_LIMIT)}\n…` : content }))),
     h('td', { textContent: String(r.status) }),
     h('td', { class: 'muted', textContent: r.page }))
@@ -112,11 +116,28 @@ async function render() {
   filterBox.oninput = () => { filter = filterBox.value; fill() }
   fill()
   parts.push(filterBox, h('table', {}, tbody))
+  const y = window.scrollY
   app.replaceChildren(...parts.filter((p): p is Node | string => p !== false))
+  window.scrollTo(0, y)
 }
 
 render()
-// Follow new captures while still recording, but never redraw under the user's typing.
-ext.storage.session.onChanged.addListener(() => {
-  if (!app.contains(document.activeElement) || document.activeElement === document.body) render()
+
+// Follow new captures while recording: at most once a second, and never while the user is typing.
+let pending: ReturnType<typeof setTimeout> | undefined
+const typing = () => {
+  const el = document.activeElement
+  return el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && el.type === 'text')
+}
+const refresh = () => {
+  if (pending) return
+  pending = setTimeout(() => {
+    pending = undefined
+    if (typing()) refresh()
+    else render()
+  }, 1000)
+}
+// storage.onChanged works the same in Chrome, Edge and Firefox; the per-area event does not everywhere.
+ext.storage.onChanged.addListener((changes, area) => {
+  if (area === 'session' && 'session' in changes) refresh()
 })

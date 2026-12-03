@@ -302,6 +302,23 @@ export const DENY_ROUTE = /login|logout|wizard|guide|reboot|restart|reset|restor
  * Every page that can tell something is picked, pages that tell more first. Categories come from endpoint
  * names and are only a hint; the collector stops early once the recording itself covers every category.
  */
+/**
+ * Panel and tab titles never clicked during auto-browse. Opening such a tab only shows it, but the page
+ * behind it is one nobody wants touched by a robot.
+ */
+export const DENY_LABEL = /重启|重新启动|恢复|出厂|升级|更新|复位|重置|备份|还原|诊断|退出|注销|密码|删除|清除|格式化|reboot|restart|reset|restore|factory|upgrade|update|firmware|backup|diag|ping|trace|logout|log out|sign out|password|delete|clear|format/i
+
+/** Clickable panel and tab titles of common UI kits (Element, Ant Design, layui, ARIA tabs, <details>). */
+export const EXPANDABLE = [
+  '.el-collapse-item__header:not(.is-active)',
+  '.el-tabs__item:not(.is-active)',
+  '.ant-collapse-header[aria-expanded="false"]',
+  '.ant-tabs-tab:not(.ant-tabs-tab-active)',
+  '.layui-tab-title li:not(.layui-this)',
+  '[role="tab"][aria-selected="false"]',
+  'details:not([open]) > summary',
+].join(',')
+
 export function planRoutes(c: Catalog): PlannedRoute[] {
   const cands = c.routes.filter((r) => !r.hidden && !DENY_ROUTE.test(`${r.path} ${r.name ?? ''}`))
   const informed = cands.some((r) => r.categories.length)

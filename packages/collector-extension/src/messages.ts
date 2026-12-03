@@ -4,7 +4,8 @@ import type { AutoBrowse } from './session.ts'
 export type Message =
   | { type: 'capture'; req: RawRequest }
   | { type: 'blocked'; req: { method: string; url: string; reason: string } }
-  | { type: 'auto-start'; paths: string[] }
+  /** expand: also open collapsed panels and tabs on each page (clicks their titles only). */
+  | { type: 'auto-start'; paths: string[]; expand: boolean }
   | { type: 'auto-stop' }
   /** From the auto-browse script in the recorded tab. */
   | { type: 'auto-progress'; index: number }

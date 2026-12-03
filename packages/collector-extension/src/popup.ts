@@ -10,8 +10,9 @@ const app = document.getElementById('app')!
 const send = (m: Message) => ext.runtime.sendMessage(m) as Promise<Status>
 const openPreview = () => ext.tabs.create({ url: ext.runtime.getURL('preview.html') }).then(() => window.close())
 
-/** The user's ticks in the auto-browse list; kept across the periodic redraws. */
+/** The user's choices in the auto-browse section; kept across the periodic redraws. */
 const picked = new Map<string, boolean>()
+let expand = false
 
 function checklist(st: Status): Node[] {
   const items = CATEGORIES.map((c) => h('span', { class: st.coverage.includes(c) ? '' : 'muted' }, st.coverage.includes(c) ? '✓ ' : '○ ', catLabel(c)))
@@ -33,6 +34,8 @@ function autoSection(st: Status): Node[] {
     out.push(h('div', { class: 'muted', textContent: t('autoEnded', { why }) }))
     if (st.blocked) out.push(h('div', { class: 'muted', textContent: t('autoBlocked', { n: st.blocked }) }))
     if (!st.requests) out.push(h('div', { textContent: t('autoNoData') }))
+    const missing = CATEGORIES.filter((c) => !st.coverage.includes(c))
+    if (st.requests && missing.length && a.stoppedBy !== 'user') out.push(h('div', { textContent: t('autoMissing', { c: missing.map(catLabel).join('、') }) }))
   }
   if (st.catalogStatus === 'pending') return [...out, h('div', { class: 'muted', textContent: t('autoPending') })]
   if (st.catalogStatus !== 'ready' || !st.plan?.length) return [...out, h('div', { class: 'muted', textContent: t('autoNone') })]
@@ -43,13 +46,15 @@ function autoSection(st: Status): Node[] {
     box.onchange = () => picked.set(p.path, box.checked)
     list.append(h('label', {}, box, ' ', h('code', { textContent: p.path }), p.categories.length ? h('span', { class: 'muted', textContent: ` ${p.categories.map(catLabel).join('、')}` }) : ''))
   }
+  const expandBox = h('input', { type: 'checkbox', checked: expand })
+  expandBox.onchange = () => { expand = expandBox.checked }
   const go = h('button', { class: 'primary', textContent: t('autoStart') })
   go.onclick = async () => {
     const paths = st.plan!.filter((p) => picked.get(p.path)).map((p) => p.path)
-    if (paths.length) await send({ type: 'auto-start', paths })
+    if (paths.length) await send({ type: 'auto-start', paths, expand })
     await render()
   }
-  out.push(list, go, h('div', { class: 'muted', textContent: t('autoHint') }))
+  out.push(list, h('label', { class: 'muted' }, expandBox, ' ', t('autoExpand')), go, h('div', { class: 'muted', textContent: t('autoHint') }))
   return out
 }
 

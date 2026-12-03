@@ -4,7 +4,7 @@
  * It also reads the admin page's own scripts into a static catalog and drives auto-browse.
  * State lives in storage.session because the worker can be stopped at any time.
  */
-import { buildCatalog, CATEGORIES, coverageOf, planRoutes, Redactor, scanRoutes, type ScriptFile } from '@dsh-home-router/sample-kit'
+import { buildCatalog, CATEGORIES, coverageOf, DENY_LABEL, EXPANDABLE, planRoutes, Redactor, scanRoutes, type ScriptFile } from '@dsh-home-router/sample-kit'
 import { ext } from './api.ts'
 import { CHANNEL } from './channel.ts'
 import type { Message, Status } from './messages.ts'
@@ -15,6 +15,9 @@ const PENDING = 'pending'
 const SCRIPT_IDS = ['dsh-router-relay', 'dsh-router-hook']
 /** Per page: wait at least MIN, then until the page has been quiet for QUIET, at most MAX. */
 const DWELL = { min: 2000, quiet: 1000, max: 6000 }
+/** After opening a panel or tab: the same rule, shorter. At most PANELS titles per page. */
+const PANEL_DWELL = { min: 800, quiet: 700, max: 4000 }
+const PANELS = 15
 
 const load = async (): Promise<Session | undefined> => (await ext.storage.session.get(SESSION))[SESSION] as Session | undefined
 const save = (s: Session) => ext.storage.session.set({ [SESSION]: s })
@@ -41,6 +44,23 @@ function requestAutoStop() {
   ;(globalThis as { __dshRouterAutoStop?: boolean }).__dshRouterAutoStop = true
 }
 
+/**
+ * Downloads files from inside the tab, so the page's own trust applies: a self-signed HTTPS certificate the
+ * user accepted, and the page's cookies. Most files come straight from the browser cache.
+ */
+async function fetchInPage(urls: string[], maxChars: number) {
+  return Promise.all(urls.map(async (url) => {
+    try {
+      const r = await fetch(url, { credentials: 'same-origin', cache: 'force-cache' })
+      if (!r.ok) return null
+      const text = await r.text()
+      return text.length <= maxChars ? { url, text } : null
+    } catch {
+      return null
+    }
+  }))
+}
+
 function readScripts() {
   const scripts = [...document.scripts]
   return {
@@ -50,8 +70,14 @@ function readScripts() {
   }
 }
 
-/** Runs in the tab's isolated world: changes the route only (never clicks), page by page. */
-async function autoBrowse(paths: string[], channel: string, dwell: { min: number; quiet: number; max: number }) {
+type Dwell = { min: number; quiet: number; max: number }
+type Expand = { selector: string; deny: string; dwell: Dwell; limit: number }
+
+/**
+ * Runs in the tab's isolated world: changes the route page by page. With `expand`, it also clicks the titles
+ * of collapsed panels and tabs whose text passes the deny list, and nothing else.
+ */
+async function autoBrowse(paths: string[], channel: string, dwell: Dwell, expand: Expand | null) {
   const g = globalThis as { __dshRouterAutoStop?: boolean; browser?: typeof chrome; chrome?: typeof chrome }
   const api = (g.browser ?? g.chrome)!
   g.__dshRouterAutoStop = false
@@ -70,16 +96,36 @@ async function autoBrowse(paths: string[], channel: string, dwell: { min: number
     }
   }
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  const settle = async (d: Dwell) => {
+    const start = Date.now()
+    last = start
+    while (!g.__dshRouterAutoStop) {
+      await sleep(250)
+      const now = Date.now()
+      if (now - start >= d.max || (now - start >= d.min && now - last >= d.quiet)) break
+    }
+  }
+  const deny = expand ? new RegExp(expand.deny, 'i') : null
+  const nextTitle = (done: Set<Element>) =>
+    [...document.querySelectorAll<HTMLElement>(expand!.selector)].find((el) => {
+      if (done.has(el) || !el.isConnected || el.getClientRects().length === 0) return false
+      const text = (el.innerText || el.textContent || '').trim()
+      return text.length > 0 && text.length <= 40 && !deny!.test(text)
+    })
   try {
     for (let i = 0; i < paths.length && !g.__dshRouterAutoStop; i++) {
       await api.runtime.sendMessage({ type: 'auto-progress', index: i }).catch(() => {})
       go(paths[i])
-      const start = Date.now()
-      last = start
-      while (!g.__dshRouterAutoStop) {
-        await sleep(250)
-        const now = Date.now()
-        if (now - start >= dwell.max || (now - start >= dwell.min && now - last >= dwell.quiet)) break
+      await settle(dwell)
+      if (!expand) continue
+      // Opening one panel can reveal others (tabs inside panels), so look again after every click.
+      const done = new Set<Element>()
+      for (let n = 0; n < expand.limit && !g.__dshRouterAutoStop; n++) {
+        const el = nextTitle(done)
+        if (!el) break
+        done.add(el)
+        el.click()
+        await settle(expand.dwell)
       }
     }
   } finally {
@@ -169,23 +215,29 @@ async function collectCatalog(tabId: number, origin: string, startedAt: number) 
         return false
       }
     }
-    const fetchText = async (url: string): Promise<ScriptFile | undefined> => {
-      try {
-        const r = await fetch(url)
-        if (!r.ok) return undefined
-        const text = await r.text()
-        return text.length <= 12_000_000 ? { url, text } : undefined
-      } catch {
-        return undefined
-      }
+    const MAX = 12_000_000
+    // From the page first; the background only as a fallback for what the page could not get.
+    const fetchAll = async (urls: string[]): Promise<ScriptFile[]> => {
+      const [r] = await ext.scripting.executeScript({ target: { tabId }, func: fetchInPage, args: [urls, MAX] }).catch(() => [])
+      const got = ((r?.result ?? []) as (ScriptFile | null)[]).filter((f): f is ScriptFile => !!f)
+      const missing = urls.filter((u) => !got.some((f) => f.url === u))
+      const more = await Promise.all(missing.map(async (url) => {
+        try {
+          const res = await fetch(url)
+          const text = res.ok ? await res.text() : ''
+          return text && text.length <= MAX ? { url, text } : null
+        } catch {
+          return null
+        }
+      }))
+      return [...got, ...more.filter((f): f is ScriptFile => !!f)]
     }
     if (page) {
-      const fetched = await Promise.all(page.srcs.filter(sameOrigin).slice(0, 20).map(fetchText))
-      const main = [{ url: page.href, text: page.inline }, ...fetched.filter((f): f is ScriptFile => !!f)]
+      const main = [{ url: page.href, text: page.inline }, ...(await fetchAll(page.srcs.filter(sameOrigin).slice(0, 20)))]
       const routes = scanRoutes(main)
       if (routes.length) {
         const urls = [...new Set(routes.flatMap((r) => r.refs))].filter(sameOrigin).slice(0, 100)
-        const chunks = (await Promise.all(urls.map(fetchText))).filter((f): f is ScriptFile => !!f)
+        const chunks = await fetchAll(urls)
         const catalog = buildCatalog(routes, main, chunks)
         const plan = planRoutes(catalog)
         if (plan.length) result = { catalogStatus: 'ready', catalog, plan }
@@ -204,7 +256,7 @@ async function collectCatalog(tabId: number, origin: string, startedAt: number) 
 
 // ---- auto-browse ----
 
-async function startAuto(paths: string[]) {
+async function startAuto(paths: string[], expand: boolean) {
   const s = await load()
   if (!s?.recording || s.auto?.running || s.catalogStatus !== 'ready') return
   // Only pages the catalog proposed may be opened.
@@ -212,10 +264,11 @@ async function startAuto(paths: string[]) {
   const chosen = paths.filter((p) => allowed.has(p))
   if (!chosen.length) return
   await ext.scripting.executeScript({ target: { tabId: s.tabId, allFrames: true }, func: setGate, args: [true], world: 'MAIN' })
-  s.auto = { running: true, paths: chosen, index: 0, startedAt: Date.now() }
+  s.auto = { running: true, paths: chosen, index: 0, startedAt: Date.now(), expand }
   await save(s)
+  const expandArgs: Expand | null = expand ? { selector: EXPANDABLE, deny: DENY_LABEL.source, dwell: PANEL_DWELL, limit: PANELS } : null
   // Not awaited: the tab reports progress and completion by message.
-  ext.scripting.executeScript({ target: { tabId: s.tabId }, func: autoBrowse, args: [chosen, CHANNEL, DWELL] }).catch(() => {
+  ext.scripting.executeScript({ target: { tabId: s.tabId }, func: autoBrowse, args: [chosen, CHANNEL, DWELL, expandArgs] }).catch(() => {
     void serial(async () => {
       const cur = await load()
       if (cur?.auto?.running) {
@@ -240,7 +293,8 @@ async function status(): Promise<Status> {
   if (!s) return { recording: false, requests: 0, bytes: 0, dropped: 0, coverage: [], blocked: 0 }
   const a = s.auto
   // The tab may have been closed or navigated away mid-run: never leave the gate on forever.
-  if (a?.running && Date.now() - a.startedAt > a.paths.length * (DWELL.max + 2000) + 15000) {
+  const perPage = DWELL.max + 2000 + (a?.expand ? PANELS * (PANEL_DWELL.max + 300) : 0)
+  if (a?.running && Date.now() - a.startedAt > a.paths.length * perPage + 15000) {
     await serial(async () => {
       const cur = await load()
       if (cur?.auto?.running) {
@@ -287,7 +341,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       })
       return status()
     case 'auto-start':
-      if (fromExtension) await serial(() => startAuto(msg.paths))
+      if (fromExtension) await serial(() => startAuto(msg.paths, msg.expand))
       return status()
     case 'auto-stop':
       if (fromExtension) await serial(async () => {

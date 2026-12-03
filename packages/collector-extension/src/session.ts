@@ -7,6 +7,8 @@ export interface AutoBrowse {
   /** Index of the page being shown. */
   index: number
   startedAt: number
+  /** Panels and tabs are opened too. */
+  expand: boolean
   stoppedBy?: 'done' | 'covered' | 'user' | 'timeout'
 }
 

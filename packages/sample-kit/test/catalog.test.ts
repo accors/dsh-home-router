@@ -44,6 +44,12 @@ test('catalog: endpoints per page (shared chunk ignored), categories, plan skips
   assert.deepEqual(plan.map((p) => [p.path, p.selected]), [['/devices/index', true], ['/home/dashboard', true], ['/wifi', true]])
 })
 
+test('panel and tab titles that are never clicked', async () => {
+  const { DENY_LABEL } = await import('../src/index.ts')
+  for (const label of ['重启', '定时重启', '恢复出厂', '版本更新', '备份配置', '固件升级', '备份与还原', '网络诊断', '修改密码', 'Reboot', 'Firmware update', 'Log out']) assert.ok(DENY_LABEL.test(label), label)
+  for (const label of ['关于系统', '指示灯', '时间管理', '设备信息', '端口状态', '运行状态', 'LAN 设置', 'Port status', 'Wireless']) assert.ok(!DENY_LABEL.test(label), label)
+})
+
 test('endpoint names and categories', () => {
   assert.deepEqual(extractEndpoints('a("/cgi-bin/luci/admin/status?x=1");b("_tag=vue_mainwan_data")'), ['/cgi-bin/luci/admin/status', 'vue_mainwan_data'])
   assert.deepEqual(categoriesOf('v6_dhcpserver_data'), [])
