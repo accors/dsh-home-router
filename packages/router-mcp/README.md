@@ -1,6 +1,6 @@
 # home-router-mcp
 
-MCP 服务：让 AI 助手**只读**查询家用路由器——在线设备、外网连接、网口、Wi-Fi、Mesh 拓扑。走路由器自带的网页管理接口，自动识别品牌。适用于任何支持 MCP 的客户端，如 Claude Code、Claude Desktop、Cursor、Cherry Studio。
+MCP 服务：让 AI 助手**只读**查询家用路由器——在线设备、外网连接、网口、Wi-Fi、Mesh 拓扑。走路由器自带的网页管理接口，自动识别品牌：中兴（ZTE），以及实验性的 TP-Link/水星、小米/Redmi、华为、OpenWrt。适用于任何支持 MCP 的客户端，如 Claude Code、Claude Desktop、Cursor、Cherry Studio。
 
 - **只读**：不会修改路由器任何设置。密码类字段（含 Wi-Fi 密码、WPS PIN）在返回前一律打码，宽带账号换成 `wan_username`，其他账号换成 `username`。序列号只保留首尾各 4 位（如 `ZX12********ABCD`），公网 IP 只保留前两段（`203.0.**.**`，IPv6 保留前两组）。
 - 自动识别路由器品牌（也可手动指定），所有品牌返回同一套字段（速率 Kbps、流量字节、时长秒）。

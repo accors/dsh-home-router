@@ -1,6 +1,6 @@
 # dsh-home-router
 
-让 AI Agent 只读查询家用路由器的一组工具，按品牌适配；可作为 MCP 服务接入任何支持 MCP 的客户端，也可作为 DeepSeek Harness（dsh）插件使用。
+让 AI Agent 只读查询家用路由器的一组工具，按品牌适配：中兴（ZTE），以及实验性的 TP-Link/水星、小米/Redmi、华为、OpenWrt；可作为 MCP 服务接入任何支持 MCP 的客户端，也可作为 DeepSeek Harness（dsh）插件使用。
 
 | 包 | 说明 |
 |---|---|

@@ -1,4 +1,4 @@
-/** The router tab in dsh's right sidebar: four headline numbers, the online devices and a refresh button. */
+/** The router tab in dsh's right sidebar: four headline numbers, the online devices, a refresh button and auto refresh. */
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, StateDot } from '@deepseek-ai/dsh-client-ui-primitives'
@@ -14,6 +14,20 @@ export interface RouterTabInjected {
 export type RouterTabProps = PropsRuntime<'sidebar.right.pane.tab'> & PropsLocale<typeof NS> & InjectFace<RouterTabInjected>
 
 type View = { phase: 'loading'; last?: Overview } | { phase: 'done'; data: Overview }
+
+/** Seconds between automatic reads, counted from the end of the previous one so a slow router never stacks reads. */
+export const AUTO_REFRESH_SECONDS = 10
+
+/** Whether the page itself is in the foreground (a hidden window or minimised app stops the reads). */
+function usePageVisible(): boolean {
+  const [visible, setVisible] = useState(() => typeof document === 'undefined' || document.visibilityState === 'visible')
+  useEffect(() => {
+    const update = () => setVisible(document.visibilityState === 'visible')
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
+  return visible
+}
 
 /** Kbps as the routers report it, shown in the larger unit once it passes 1000. */
 export function rate(kbps: number | undefined): string {
@@ -36,7 +50,9 @@ export function RouterTab(props: RouterTabProps) {
   const { t, load } = props
   const { tab } = props.useTabInfo()
   const [view, setView] = useState<View>({ phase: 'loading' })
+  const [auto, setAuto] = useState(true)
   const running = useRef<AbortController | undefined>(undefined)
+  const pageVisible = usePageVisible()
 
   const refresh = useCallback(() => {
     if (running.current) return // one read at a time: routers often allow a single admin session
@@ -54,7 +70,7 @@ export function RouterTab(props: RouterTabProps) {
       })
   }, [load, tab.signal])
 
-  // Read once when the tab first opens; afterwards only on request, so the router's admin session stays free.
+  // Read once when the tab first opens.
   useEffect(() => { refresh() }, [refresh])
   useEffect(() => tab.actions.bindCommands({ refresh }), [tab.actions, refresh])
   // Unmounting drops the read; clearing it lets a remount (React's development double mount) read again.
@@ -65,11 +81,26 @@ export function RouterTab(props: RouterTabProps) {
 
   const loading = view.phase === 'loading'
   const data = view.phase === 'done' ? view.data : view.last
+  // An error pauses the timer: a busy session or a rejected login must not be retried on its own (lockouts).
+  const failed = view.phase === 'done' && !view.data.ok
+  const ticking = auto && tab.visible && pageVisible && !failed
+
+  // While ticking, read again AUTO_REFRESH_SECONDS after each read ends. Off screen nothing runs, so the
+  // driver's idle logout frees the router's admin session.
+  useEffect(() => {
+    if (!ticking || loading) return
+    const timer = setTimeout(refresh, AUTO_REFRESH_SECONDS * 1000)
+    return () => clearTimeout(timer)
+  }, [ticking, loading, refresh])
 
   return (
     <div style={page}>
       <div style={bar}>
         <strong style={{ flex: 1 }}>{t('tabTitle')}</strong>
+        <label style={{ ...label, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }} title={t('autoRefreshHint', { seconds: AUTO_REFRESH_SECONDS })}>
+          <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.currentTarget.checked)} />
+          {t('autoRefresh')}
+        </label>
         <Button variant="outline" size="sm" onClick={refresh} disabled={loading}>{loading ? t('loading') : t('refresh')}</Button>
       </div>
       {!data && loading && <p style={muted}>{t('loading')}</p>}
@@ -78,6 +109,7 @@ export function RouterTab(props: RouterTabProps) {
           <StateDot state="error" /> {t('readFailed', { code: data.code, message: data.message })}
         </p>
       )}
+      {failed && auto && <p style={muted}>{t('autoPaused')}</p>}
       {data?.ok && <Content t={t} data={data} />}
     </div>
   )
