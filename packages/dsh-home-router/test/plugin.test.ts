@@ -13,6 +13,10 @@ function load(config: Record<string, unknown>, services: Record<string, unknown>
     tools: { register: (d: ToolDefinition) => (tools.set(d.name, d), () => tools.delete(d.name)) },
     effect: (fn: () => () => void) => disposers.push(fn()),
     get: (name: string) => services[name],
+    // Runs the callback at once when every named service is present, like cordis does once they are.
+    inject: (names: string[], fn: (c: unknown) => void) => {
+      if (names.every((n) => services[n] !== undefined)) fn({ ...ctx, ...services })
+    },
   }
   apply(ctx as never, Config(config) as never)
   return { tools, dispose: () => disposers.forEach((d) => d()) }
@@ -69,4 +73,22 @@ test('password is looked up in the credential store under the configured referen
   assert.deepEqual(asked, ['HOME_PW'])
   const bad = load({ envFile: emptyEnv, url: 'http://127.0.0.1:9', passwordRef: 'not valid' }, { credentials })
   await assert.rejects(bad.tools.get('router_status')!.execute({}, exec()), { code: 'ROUTER_CONFIG', message: /引用名/ })
+})
+
+test('the router tab route is owner-route shaped and reports a missing address without a request', async () => {
+  const routes: { path: string; methods: readonly string[]; fetch: (r: Request) => Promise<Response> }[] = []
+  const connection = { fetch: { register: (r: (typeof routes)[number]) => (routes.push(r), async () => {}) } }
+  const { dispose } = load({ envFile: emptyEnv }, { connection })
+  assert.deepEqual(routes.map((r) => [r.path, r.methods]), [['/api/home-router/overview', ['GET']]])
+  const res = await routes[0]!.fetch(new Request('http://localhost/api/home-router/overview'))
+  assert.equal(res.headers.get('cache-control'), 'no-store')
+  const body = await res.json()
+  assert.equal(body.ok, false)
+  assert.equal(body.code, 'ROUTER_CONFIG')
+  dispose()
+})
+
+test('hosts without the Connection service still load the tools', () => {
+  const { tools } = load({ envFile: emptyEnv })
+  assert.equal(tools.size, 9)
 })

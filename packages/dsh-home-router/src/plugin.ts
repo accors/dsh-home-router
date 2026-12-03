@@ -9,6 +9,7 @@ import {
   AUTO_DRIVER, AUTO_LABEL, createSession, DEFAULT_ENV_FILE, DEFAULT_PASSWORD_REF, DRIVERS, resolveSettings, RouterError, TOOLS,
   type RouterSettings, type SecretLookup,
 } from '@dsh-home-router/core'
+import { overviewRoute, type ConnectionFetch } from './overview.ts'
 
 export const name = 'dsh-home-router'
 export const inject = ['tools']
@@ -60,6 +61,12 @@ export function apply(ctx: Context, config: Config) {
 
   const session = createSession(() => resolveSettings(snapshot(config), lookupSecret))
   ctx.effect(() => () => session.close())
+
+  // The router tab in the right sidebar reads through an owner-only route; hosts without Connection skip it.
+  ctx.inject(['connection'], (c) => {
+    const connection = (c as unknown as { connection: ConnectionFetch }).connection
+    c.effect(() => connection.fetch.register(overviewRoute(session)), 'home-router: overview route')
+  })
 
   for (const spec of TOOLS) {
     // The specs are plain data; dsh's literal-typed schema helpers cannot see through them.
