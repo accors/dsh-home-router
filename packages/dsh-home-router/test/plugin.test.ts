@@ -41,7 +41,7 @@ test('config schema fills defaults', () => {
   // Volatile fields arrive as live references, as the Loader hands them over.
   const raw = Config({}) as Record<string, { get(): unknown }>
   const c = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, v.get()]))
-  assert.equal(c.driver, 'zte')
+  assert.equal(c.driver, 'auto')
   assert.equal(c.passwordRef, 'ROUTER_PASSWORD')
   assert.equal(c.insecure, false)
   assert.equal(c.timeoutMs, 15000)

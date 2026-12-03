@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { AUTO_DRIVER } from './drivers/catalog.ts'
 import { DRIVERS } from './drivers/index.ts'
 import { RouterError } from './errors.ts'
 import type { DriverDefinition, DriverOptions, PluginSettings } from './types.ts'
@@ -47,7 +48,8 @@ const truthy = (v: string | undefined) => /^(1|true|yes|on)$/i.test(v ?? '')
 export type SecretLookup = (ref: string) => Promise<string | undefined>
 
 export interface Resolved {
-  driver: DriverDefinition
+  /** Undefined when the driver is "auto": the plugin detects it from the router's web console. */
+  driver: DriverDefinition | undefined
   options: DriverOptions
 }
 
@@ -66,9 +68,9 @@ export async function resolveSettings(
   const file = readEnvFile(path, fileExplicit)
   const get = (k: string) => env[k] || file[k] || undefined
 
-  const driverId = cfg.driver || get('ROUTER_DRIVER') || 'zte'
-  const driver = DRIVERS[driverId]
-  if (!driver) throw new RouterError(`不支持的路由器类型: ${driverId}（可选: ${Object.keys(DRIVERS).join(', ')}）`, 'ROUTER_CONFIG')
+  const driverId = cfg.driver || get('ROUTER_DRIVER') || AUTO_DRIVER
+  const driver = driverId === AUTO_DRIVER ? undefined : DRIVERS[driverId]
+  if (!driver && driverId !== AUTO_DRIVER) throw new RouterError(`不支持的路由器类型: ${driverId}（可选: ${[AUTO_DRIVER, ...Object.keys(DRIVERS)].join(', ')}）`, 'ROUTER_CONFIG')
 
   const url = (cfg.url || get('ROUTER_URL') || '').replace(/\/+$/, '')
   if (!url) throw new RouterError(`未设置路由器地址：在插件设置中填写，或设置 ROUTER_URL（环境变量或 ${path}），如 http://192.168.5.1`, 'ROUTER_CONFIG')

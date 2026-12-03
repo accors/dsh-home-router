@@ -105,7 +105,10 @@ test('resolveSettings: settings > env > file; password store > env > file, never
   writeFileSync(file, 'ROUTER_URL=http://file/\nROUTER_PASSWORD=filepw\nROUTER_USERNAME=fileuser\n')
 
   const r = await resolveSettings({ envFile: file, url: 'http://cfg' }, undefined, { ROUTER_PASSWORD: 'envpw' })
-  assert.equal(r.driver.id, 'zte')
+  // No brand chosen: detected from the router's web console.
+  assert.equal(r.driver, undefined)
+  assert.equal((await resolveSettings({ envFile: file, driver: 'tplink' }, undefined, {})).driver?.id, 'tplink')
+  assert.equal((await resolveSettings({ envFile: file }, undefined, { ROUTER_DRIVER: 'zte' })).driver?.id, 'zte')
   assert.deepEqual(r.options, { url: 'http://cfg', password: 'envpw', username: 'fileuser', insecure: false, timeoutMs: undefined, idleLogoutMs: undefined })
 
   const stored = await resolveSettings({ envFile: file }, async (ref) => (ref === 'ROUTER_PASSWORD' ? 'storepw' : undefined), { ROUTER_PASSWORD: 'envpw' })

@@ -71,5 +71,16 @@ export const xiaomi: DriverDefinition = {
   rawHint:
     '小米（实验性）：page 填 module/method，只允许读取类接口。常用：misystem/devicelist、misystem/status、' +
     'xqnetwork/wan_info、xqnetwork/wifi_detail_all、misystem/topo_graph、xqnetwork/get_wan_lan_port。',
+  capabilities: ['info', 'status', 'devices', 'wan', 'wifi', 'topology'],
+  // init_info answers without a login (the web UI reads it to pick the password hash).
+  async detect(probe) {
+    const r = await probe('/cgi-bin/luci/api/xqsystem/init_info')
+    try {
+      const v = JSON.parse(r.body) as Record<string, unknown>
+      return v.code === 0 && ('romversion' in v || 'hardware' in v)
+    } catch {
+      return false
+    }
+  },
   create: createXiaomiDriver,
 }

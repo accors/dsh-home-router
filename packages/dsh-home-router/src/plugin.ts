@@ -6,10 +6,12 @@ import type {} from '@deepseek-ai/dsh-credentials'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import Schema from '@deepseek-ai/schemastery'
+import { AUTO_DRIVER, AUTO_LABEL } from './drivers/catalog.ts'
+import { detectDriver } from './drivers/detect.ts'
 import { DRIVERS } from './drivers/index.ts'
 import { RouterError } from './errors.ts'
 import { DEFAULT_ENV_FILE, DEFAULT_PASSWORD_REF, resolveSettings, type PluginSettings, type SecretLookup } from './settings.ts'
-import type { Json, RouterDriver } from './types.ts'
+import type { DriverDefinition, Json, RouterDriver } from './types.ts'
 
 export const name = 'dsh-home-router'
 export const inject = ['tools']
@@ -18,8 +20,11 @@ type Live<T> = { [K in keyof T]-?: Volatile<T[K]> }
 export type Config = Live<PluginSettings>
 
 export const Config = Schema.object({
-  driver: Schema.union(Object.values(DRIVERS).map((d) => Schema.const(d.id).description(d.label)))
-    .default('zte').description('路由器品牌/管理界面类型').volatile(),
+  driver: Schema.union([
+    Schema.const(AUTO_DRIVER).description(AUTO_LABEL),
+    ...Object.values(DRIVERS).map((d) => Schema.const(d.id).description(d.label)),
+  ])
+    .default(AUTO_DRIVER).description('路由器品牌/管理界面类型').volatile(),
   url: Schema.string().description('路由器管理地址，如 http://192.168.5.1').volatile(),
   username: Schema.string().description('管理员账号；留空则自动读取').volatile(),
   passwordRef: Schema.string().role('credential-ref').default(DEFAULT_PASSWORD_REF)
@@ -59,16 +64,25 @@ export function apply(ctx: Context, config: Config) {
   }
 
   // One driver per effective settings; a change (including a rotated password) logs the old one out.
-  let current: { key: string; driver: RouterDriver } | undefined
-  async function driver(): Promise<RouterDriver> {
-    const { driver: def, options } = await resolveSettings(snapshot(config), lookupSecret)
+  // "auto" looks at the router once per address and keeps the answer until the settings change.
+  let current: { key: string; def: DriverDefinition; driver: RouterDriver } | undefined
+  let detected: { key: string; def: DriverDefinition } | undefined
+  async function resolve(signal?: AbortSignal): Promise<{ def: DriverDefinition; driver: RouterDriver }> {
+    const { driver: chosen, options } = await resolveSettings(snapshot(config), lookupSecret)
+    let def = chosen
+    if (!def) {
+      const where = JSON.stringify([options.url, options.insecure])
+      if (detected?.key !== where) detected = { key: where, def: await detectDriver(options, signal) }
+      def = detected.def
+    }
     const key = createHash('sha256').update(JSON.stringify([def.id, options])).digest('hex')
     if (current?.key !== key) {
       void current?.driver.close()
-      current = { key, driver: def.create(options) }
+      current = { key, def, driver: def.create(options) }
     }
-    return current.driver
+    return current
   }
+  const driver = async (signal?: AbortSignal) => (await resolve(signal)).driver
 
   ctx.effect(() => () => {
     void current?.driver.close()
@@ -77,11 +91,12 @@ export function apply(ctx: Context, config: Config) {
 
   ctx.tools.register(defineTool({
     name: 'router_status',
-    description: '家用路由器总览：WAN 是否联网、实时上下行速率（Kbps）、在线设备数、Mesh 节点数。了解家里网络整体情况时先调用它。',
+    description: '家用路由器总览：WAN 是否联网、实时上下行速率（Kbps）、在线设备数、Mesh 节点数，以及所用驱动（driver）和它支持的查询（capabilities）。了解家里网络整体情况时先调用它；不在 capabilities 里的查询这个品牌没有适配，改用 router_raw。',
     parameters: {},
     output: { schema: OBJ, render: asText },
     async execute(_args, exec) {
-      return (await driver()).status(exec.signal)
+      const { def, driver: d } = await resolve(exec.signal)
+      return { ...(await d.status(exec.signal)), driver: def.id, capabilities: [...def.capabilities] }
     },
   }))
 
@@ -93,7 +108,7 @@ export function apply(ctx: Context, config: Config) {
     },
     output: { schema: { type: 'object', additionalProperties: true, properties: { count: { type: 'integer' }, devices: OBJ_LIST } } as const, render: asText },
     async execute(args, exec) {
-      const devices = await (await driver()).devices(args.include_offline ?? false, exec.signal)
+      const devices = await (await driver(exec.signal)).devices(args.include_offline ?? false, exec.signal)
       return { count: devices.length, devices } as unknown as Record<string, Json>
     },
   }))
@@ -106,7 +121,7 @@ export function apply(ctx: Context, config: Config) {
     },
     output: { schema: OBJ, render: asText },
     async execute(args, exec) {
-      return redact((await (await driver()).device(args.mac, exec.signal)) as unknown as Json) as Record<string, Json>
+      return redact((await (await driver(exec.signal)).device(args.mac, exec.signal)) as unknown as Json) as Record<string, Json>
     },
   }))
 
@@ -116,7 +131,7 @@ export function apply(ctx: Context, config: Config) {
     parameters: {},
     output: { schema: OBJ, render: asText },
     async execute(_args, exec) {
-      return (await driver()).wan(exec.signal)
+      return (await driver(exec.signal)).wan(exec.signal)
     },
   }))
 
@@ -126,7 +141,7 @@ export function apply(ctx: Context, config: Config) {
     parameters: {},
     output: { schema: OBJ_LIST, render: asText },
     async execute(_args, exec) {
-      return (await driver()).ports(exec.signal)
+      return (await driver(exec.signal)).ports(exec.signal)
     },
   }))
 
@@ -136,7 +151,7 @@ export function apply(ctx: Context, config: Config) {
     parameters: {},
     output: { schema: OBJ, render: asText },
     async execute(_args, exec) {
-      return (await driver()).wifi(exec.signal)
+      return (await driver(exec.signal)).wifi(exec.signal)
     },
   }))
 
@@ -146,7 +161,7 @@ export function apply(ctx: Context, config: Config) {
     parameters: {},
     output: { schema: OBJ, render: asText },
     async execute(_args, exec) {
-      return (await driver()).topology(exec.signal)
+      return (await driver(exec.signal)).topology(exec.signal)
     },
   }))
 
@@ -156,7 +171,7 @@ export function apply(ctx: Context, config: Config) {
     parameters: {},
     output: { schema: OBJ, render: asText },
     async execute(_args, exec) {
-      return (await driver()).info(exec.signal)
+      return (await driver(exec.signal)).info(exec.signal)
     },
   }))
 
@@ -174,7 +189,7 @@ export function apply(ctx: Context, config: Config) {
     async execute(args, exec) {
       const params: Record<string, string> = {}
       for (const [k, v] of Object.entries((args.params ?? {}) as Record<string, Json>)) params[k] = String(v)
-      return redact(await (await driver()).raw(args.page, params, exec.signal)) as Record<string, Json>
+      return redact(await (await driver(exec.signal)).raw(args.page, params, exec.signal)) as Record<string, Json>
     },
   }))
 }

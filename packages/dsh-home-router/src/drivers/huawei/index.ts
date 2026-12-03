@@ -66,5 +66,8 @@ export const huawei: DriverDefinition = {
   rawHint:
     '华为（实验性）：page 填 area/name，只读 GET，参数只接受 type。常用：system/HostInfo、system/deviceinfo、' +
     'device/topology、ntwk/wandetect、ntwk/wan（type=active）、ntwk/WlanGuideBasic（type=notshowpassall）。',
+  capabilities: ['info', 'status', 'devices', 'wan', 'topology'],
+  // The index page carries the CSRF pair the web UI logs in with.
+  detect: async (probe) => /<meta name="csrf_param"/.test((await probe('/html/index.html')).body),
   create: createHuaweiDriver,
 }

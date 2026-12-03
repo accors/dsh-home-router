@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { detectDriver } from '../src/drivers/detect.ts'
+import { DRIVERS } from '../src/drivers/index.ts'
+import { apply, Config } from '../src/plugin.ts'
+
+type Page = [status: number, body: string]
+
+/** Serves fixed pages; anything else is a 404. Records every request. */
+async function site(pages: Record<string, Page>) {
+  const seen: string[] = []
+  const server = createServer((req: IncomingMessage, res: ServerResponse) => {
+    seen.push(`${req.method} ${req.url}`)
+    req.resume()
+    req.on('end', () => {
+      const [status, body] = pages[req.url ?? ''] ?? [404, 'not found']
+      res.writeHead(status).end(body)
+    })
+  })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  return { url, seen, close: () => new Promise<void>((r) => server.close(() => r())) }
+}
+
+const FINGERPRINTS: Record<string, Record<string, Page>> = {
+  xiaomi: { '/cgi-bin/luci/api/xqsystem/init_info': [200, JSON.stringify({ code: 0, romversion: '1.0.64', hardware: 'RD03', newEncryptMode: 0 })] },
+  huawei: { '/html/index.html': [200, '<html><head><meta name="csrf_param" content="x"/><meta name="csrf_token" content="y"/></head></html>'] },
+  tplink: { '/web-static/dynaform/class.js': [200, 'this.securityEncode = function(input1, input2, input3) {}'] },
+  zte: { '/?_type=loginsceneData&_tag=login_token_json': [200, JSON.stringify({ logintoken: '123', _sessionToken: 'abc' })] },
+}
+
+test('every driver declares its capabilities and a detector', () => {
+  for (const d of Object.values(DRIVERS)) {
+    assert.ok(d.capabilities.length > 0, d.id)
+    assert.equal(typeof d.detect, 'function', d.id)
+  }
+  assert.ok(!DRIVERS.huawei!.capabilities.includes('wifi'))
+  assert.ok(!DRIVERS.xiaomi!.capabilities.includes('ports'))
+})
+
+test('detection recognises each brand from unauthenticated GETs only', async () => {
+  for (const [id, pages] of Object.entries(FINGERPRINTS)) {
+    const s = await site(pages)
+    assert.equal((await detectDriver({ url: s.url })).id, id)
+    assert.ok(s.seen.every((r) => r.startsWith('GET ')), `${id}: ${s.seen.join(', ')}`)
+    // No login request of any brand.
+    assert.ok(!s.seen.some((r) => /login_entry|user_login|xqsystem\/login|\/ds$/.test(r)), `${id}: ${s.seen.join(', ')}`)
+    await s.close()
+  }
+})
+
+test('an unknown console or a 404 everywhere is not mistaken for a brand', async () => {
+  const s = await site({ '/': [200, '<html>some other router</html>'], '/html/index.html': [200, '<html>no csrf here</html>'] })
+  await assert.rejects(detectDriver({ url: s.url }), { code: 'ROUTER_NOT_SUPPORTED', message: /手动选择/ })
+  await s.close()
+})
+
+test('an unreachable address is reported as a network problem', async () => {
+  const s = await site({})
+  const url = s.url
+  await s.close()
+  await assert.rejects(detectDriver({ url }), { code: 'ROUTER_NETWORK' })
+})
+
+test('plugin: auto detects once, then router_status names the driver and its capabilities', async () => {
+  const s = await site({
+    ...FINGERPRINTS.xiaomi,
+    '/cgi-bin/luci/api/xqsystem/login': [200, JSON.stringify({ code: 0, token: 'tok' })],
+    '/cgi-bin/luci/;stok=tok/api/misystem/status': [200, JSON.stringify({ code: 0, count: { online: 3 } })],
+    '/cgi-bin/luci/;stok=tok/api/xqnetwork/wan_info': [200, JSON.stringify({ code: 0, info: { uptime: 50 } })],
+  })
+  const env = join(mkdtempSync(join(tmpdir(), 'router-detect-')), '.env')
+  writeFileSync(env, `ROUTER_URL=${s.url}\nROUTER_PASSWORD=pw\n`)
+  const tools = new Map<string, { execute: (a: unknown, e: unknown) => Promise<unknown> }>()
+  const disposers: (() => void)[] = []
+  const ctx = {
+    tools: { register: (d: { name: string; execute: never }) => (tools.set(d.name, d), () => tools.delete(d.name)) },
+    effect: (fn: () => () => void) => disposers.push(fn()),
+    get: () => undefined,
+  }
+  apply(ctx as never, Config({ envFile: env, idleLogoutMs: 0 }) as never)
+  const exec = { signal: new AbortController().signal }
+  const status = tools.get('router_status')!
+  const want = { wan_connected: true, online_devices: 3, driver: 'xiaomi', capabilities: [...DRIVERS.xiaomi!.capabilities] }
+  assert.deepEqual(await status.execute({}, exec), want)
+  assert.deepEqual(await status.execute({}, exec), want)
+  // One detection probe, one login (the second init_info read is the login's own).
+  assert.equal(s.seen.filter((r) => r.includes('init_info')).length, 2)
+  assert.equal(s.seen.filter((r) => r.includes('xqsystem/login')).length, 1)
+  disposers.forEach((d) => d())
+  await s.close()
+})

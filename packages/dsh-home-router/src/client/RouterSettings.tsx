@@ -3,7 +3,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { useId } from 'react'
 import { SettingsForm, SettingsSecretField, SettingsValueField, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import { DRIVER_LABELS } from '../drivers/catalog.ts'
+import { AUTO_DRIVER, AUTO_LABEL, DRIVER_LABELS } from '../drivers/catalog.ts'
 import type { RouterFormInjected, RouterFormState } from './form.ts'
 import { formLabels, type NS } from './locales.ts'
 
@@ -27,13 +27,13 @@ export function RouterSettings(props: RouterSettingsProps) {
     return <SettingsValueField id={id} label={label} hint={hint} {...f} {...common} invalidLabel={invalidLabel}
       onEdit={(text) => { props.edit(field, text) }} onReset={() => { props.resetField(field) }} />
   }
-  const drivers = Object.entries(DRIVER_LABELS)
+  const drivers = [[AUTO_DRIVER, AUTO_LABEL], ...Object.entries(DRIVER_LABELS)]
 
   return <SettingsForm labels={formLabels(t)} state={state} onSave={props.save} onDiscard={props.discard}>
     <p style={muted}>{t('intro')}</p>
     <div style={row}>
       <label htmlFor={ids.driver}>{t('driver')}</label>
-      <select id={ids.driver} value={state.driver.text || 'zte'} disabled={disabled || drivers.length < 2}
+      <select id={ids.driver} value={state.driver.text || AUTO_DRIVER} disabled={disabled || drivers.length < 2}
         onChange={(e) => { props.edit('driver', e.target.value) }}>
         {drivers.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select>

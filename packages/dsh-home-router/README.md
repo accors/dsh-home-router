@@ -3,14 +3,14 @@
 [DeepSeek Harness（dsh）](https://github.com/deepseek-ai/deepseek-harness) 插件：让 Agent 只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。
 
 - 调用路由器自带的 Web 管理接口，不改固件、不需要 SSH/Telnet、不经过云端。
-- 按品牌切换驱动，所有品牌返回同一套字段（速率 Kbps、流量字节、时长秒）。目前支持中兴（ZTE）新版管理界面；TP-Link 和小米为实验性驱动，按官方固件编写；华为为实验性驱动，按开源项目整理（华为不公开固件）；三者都尚未在真机上验证。
+- 自动识别路由器品牌（也可手动指定），所有品牌返回同一套字段（速率 Kbps、流量字节、时长秒）。目前支持中兴（ZTE）新版管理界面；TP-Link 和小米为实验性驱动，按官方固件编写；华为为实验性驱动，按开源项目整理（华为不公开固件）；三者都尚未在真机上验证。
 - **只读**：不会修改路由器任何设置。密码类字段（含 Wi-Fi 密码、WPS PIN）在返回给模型前一律打码，宽带账号换成 `wan_username`，其他账号换成 `username`。
 
 ## 工具
 
 | 工具 | 用途 |
 |---|---|
-| `router_status` | 总览：是否联网、实时上下行速率、在线设备数、Mesh 节点数 |
+| `router_status` | 总览：是否联网、实时上下行速率、在线设备数、Mesh 节点数；并给出所用驱动（`driver`）和它支持的查询（`capabilities`） |
 | `router_devices` | 终端列表（`include_offline` 含离线历史设备） |
 | `router_device` | 按 MAC 查询单个终端，附带路由器返回的全部原始信息 |
 | `router_wan` | 拨号方式与状态、IP、网关、DNS、IPv6、MTU、在线时长、速率 |
@@ -39,7 +39,7 @@ dsh plugin --profile <profile> add dsh-home-router
 ```sh
 mkdir -p ~/.config/home-router
 cat > ~/.config/home-router/.env <<'EOF'
-ROUTER_DRIVER=zte
+# ROUTER_DRIVER=zte         可选，默认 auto（自动识别）
 ROUTER_URL=http://192.168.5.1
 ROUTER_PASSWORD=你的管理密码
 # ROUTER_USERNAME=admin     可选，默认从路由器读取
@@ -52,7 +52,7 @@ chmod 600 ~/.config/home-router/.env
 
 | 设置 | 默认 | 说明 |
 |---|---|---|
-| `driver` | `zte` | 路由器品牌/管理界面类型 |
+| `driver` | `auto` | 路由器品牌/管理界面类型；`auto` 在第一次调用时自动识别 |
 | `url` | — | 管理地址 |
 | `username` | — | 管理员账号，留空从路由器读取 |
 | `passwordRef` | `ROUTER_PASSWORD` | 密码在凭据存储/环境变量中的名字 |
@@ -75,6 +75,8 @@ chmod 600 ~/.config/home-router/.env
 | `tplink` | 实验性。TP-Link 易展 XDR / 7DR 系列等 tplogin.cn 新版界面（`/stok=…/ds` 接口），以及用同一套固件的水星 Wi-Fi 6 机型（melogin.cn）；非 Linux 的老机型（包括多数水星、迅捷 AC 机型）不支持。网口状态需要固件提供 `port_manage` | 按官方固件编写：XDR3010 V8、XDR6010 V2、XDR6060 V1、XDR6080 V1、水星 X30G V2；字段已用其他开源项目录下的 XDR3010 V2 真机响应核对，未经真机运行 |
 | `xiaomi` | 实验性。小米 / Redmi 路由器网页后台（AX、BE 系列）。网口状态尚未适配 | 按官方固件编写：AX3000T、AX6000、BE3600、BE10000 Pro；字段已用其他开源项目录下的 Redmi AX5（RA67）真机响应核对，未经真机运行 |
 | `huawei` | 实验性。华为 AX / BE / Mesh 系列（192.168.3.1 网页后台，SCRAM 登录）。网口状态和 Wi-Fi 列表尚未适配，可用 `router_raw` 读取 | 华为官网不提供固件下载，接口和字段取自 MIT 许可的 huawei_mesh_router 项目（AX3、Mesh 3、Mesh 7 等），未经真机运行 |
+
+自动识别只发几个不登录的 GET 请求（看各品牌管理页面的特征文件），不会提交密码，也就不会触发登录锁定；识别结果按路由器地址缓存，地址变化后重新识别。识别不出时请手动选择驱动。
 
 某个页面在你的型号上不存在时，工具返回 `ROUTER_NOT_SUPPORTED`。欢迎提交 issue 反馈型号，或贡献其他品牌的驱动。
 

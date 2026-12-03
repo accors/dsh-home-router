@@ -25,6 +25,9 @@ export type RouterStatus = {
   wan_up_kbps?: number
   online_devices?: number
   mesh_nodes?: number
+  /** Added by the plugin: the driver in use and the queries it maps. */
+  driver?: string
+  capabilities?: Capability[]
 }
 
 export type Device = {
@@ -139,12 +142,21 @@ export interface DriverOptions {
   idleLogoutMs?: number
 }
 
+/** The unified queries; a driver lists the ones it maps, the rest stay reachable through `router_raw`. */
+export type Capability = 'info' | 'status' | 'devices' | 'wan' | 'ports' | 'wifi' | 'topology'
+
+/** An unauthenticated GET for brand detection: never logs in, so it cannot trip a login lockout. */
+export type Probe = (path: string) => Promise<{ status: number; body: string }>
+
 export interface DriverDefinition {
   id: string
   /** Shown in settings and tool output. */
   label: string
   /** Tells the model what `router_raw`'s `page` means for this brand. */
   rawHint: string
+  capabilities: readonly Capability[]
+  /** True when the web console at the probed address looks like this brand's. */
+  detect(probe: Probe): Promise<boolean>
   create(options: DriverOptions): RouterDriver
 }
 
