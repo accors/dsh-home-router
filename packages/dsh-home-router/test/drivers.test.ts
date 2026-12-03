@@ -156,3 +156,21 @@ test('Xiaomi: a rejected login is not retried', async () => {
   assert.equal(r.seen.length, 2)
   await r.close()
 })
+
+// Shapes seen in responses recorded by other open-source clients (data here is made up).
+test('TP-Link: a down WAN reports no addresses; mesh nodes are not clients', () => {
+  const w = tpMap.wan({ network: { wan_status: { link_status: '0', ipaddr: '0.0.0.0', gateway: '0.0.0.0', pri_dns: '0.0.0.0', error_code: '4' } } })
+  assert.deepEqual([w.connected, w.ip, w.gateway, w.dns, w.error], [false, undefined, undefined, [], '4'])
+  const devs = tpMap.devices({ hosts_info: { online_host: [
+    { h1: { mac: 'aa-bb-cc-00-00-01', type: '1', wifi_mode: '0', is_mesh: '0' } },
+    { h2: { mac: 'aa-bb-cc-00-00-02', type: '0', is_mesh: '1' } },
+  ] } }, false)
+  assert.deepEqual(devs.map((d) => d.mac), ['aa:bb:cc:00:00:01'])
+})
+
+test('Xiaomi: WAN gateway is gateWay; static addresses sit in details; status/link do not mean connected', () => {
+  const w = miMap.wan({ info: { gateWay: '203.0.113.1', status: 1, link: 1, uptime: 0, details: { wanType: 'static', ipaddr: '203.0.113.7', dns: ['198.51.100.1'] } } })
+  assert.deepEqual([w.connected, w.ip, w.gateway, w.dns], [false, '203.0.113.7', '203.0.113.1', ['198.51.100.1']])
+  const t = miMap.topology({ graph: { name: 'Main', hardware: 'RX01', ip: '192.168.31.1', version: '1.0.0', leafs: [] } })
+  assert.deepEqual(t.nodes[0], { name: 'Main', model: 'RX01', ip: '192.168.31.1', firmware: '1.0.0' })
+})

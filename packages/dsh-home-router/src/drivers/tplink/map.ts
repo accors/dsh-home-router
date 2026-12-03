@@ -54,7 +54,7 @@ export function status(res: Row): RouterStatus {
   return {
     wan_connected: LINK[str(w.link_status) ?? ''] ?? null,
     ...pick({ wan_status: str(w.link_status) }),
-    ...(isObj(hosts) ? { online_devices: table(hosts.online_host).length } : {}),
+    ...(isObj(hosts) ? { online_devices: table(hosts.online_host).filter(client).length } : {}),
     ...(nodes.length ? { mesh_nodes: nodes.length + 1 } : {}),
   }
 }
@@ -79,17 +79,22 @@ export function device(r: Row, online: boolean): Device {
   }
 }
 
+/** Mesh satellites show up in the host tables too (is_mesh "1"); they belong to the topology. */
+const client = (r: Row) => str(r.is_mesh) !== '1'
+
 export function devices(res: Row, includeOffline: boolean): Device[] {
   const h = isObj(res.hosts_info) ? res.hosts_info : {}
-  const out = table(h.online_host).map((r) => device(r, true))
-  if (includeOffline) out.push(...table(h.offline_host).map((r) => device(r, false)))
+  const out = table(h.online_host).filter(client).map((r) => device(r, true))
+  if (includeOffline) out.push(...table(h.offline_host).filter(client).map((r) => device(r, false)))
   return out.filter((d) => d.mac)
 }
 
 export function wan(res: Row): Wan {
   const w = section(res, 'network', 'wan_status')
   const p = section(res, 'protocol', 'wan')
-  const dns = [str(w.pri_dns), str(w.snd_dns)].filter((x): x is string => !!x && x !== '0.0.0.0')
+  // An unconnected WAN reports 0.0.0.0 for every address.
+  const addr = (v: Json | undefined) => (str(v) && str(v) !== '0.0.0.0' ? str(v) : undefined)
+  const dns = [addr(w.pri_dns), addr(w.snd_dns)].filter((x): x is string => !!x)
   return {
     connected: LINK[str(w.link_status) ?? ''] ?? null,
     dns,
@@ -97,8 +102,8 @@ export function wan(res: Row): Wan {
       status: str(w.link_status),
       error: str(w.error_code) && str(w.error_code) !== '0' ? str(w.error_code) : undefined,
       type: str(p.wan_type) ?? str(w.proto),
-      ip: str(w.ipaddr),
-      gateway: str(w.gateway),
+      ip: addr(w.ipaddr),
+      gateway: addr(w.gateway),
       mtu: num(w.mtu),
       uptime_sec: num(w.up_time),
       mac: str(w.macaddr) ? normMac(str(w.macaddr)!) : undefined,
@@ -133,7 +138,8 @@ export function wifi(res: Row): Wifi {
     if (!/^wlan_host_/.test(id) || !isObj(v)) continue
     const ssid = text(v.ssid)
     if (!ssid) continue
-    ssids.push({ ssid, enabled: str(v.enable) === '1' || v.enable === true, id, ...pick({ security: str(v.auth), encryption: str(v.encryption) }) })
+    // auth and encryption are numeric codes the front end does not spell out; left to router_raw.
+    ssids.push({ ssid, enabled: str(v.enable) === '1' || v.enable === true, id })
   }
   return { ssids }
 }

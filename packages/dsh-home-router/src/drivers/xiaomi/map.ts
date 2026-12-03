@@ -62,8 +62,9 @@ export function devices(list: Row): Device[] {
 }
 
 /**
- * xqnetwork/wan_info: info { mac, mtu, ipv4: [{ ip, mask }], gateway, details: { wanType }, status, uptime }.
- * DNS servers are collected from any dns* field, since models name them differently.
+ * xqnetwork/wan_info: info { mac, mtu, ipv4: [{ ip, mask }], gateWay, uptime, details: { wanType, ipaddr, gateway, dns } }.
+ * `status` and `link` stay 1 while the WAN is down (only uptime drops to 0), so they are not used for the state.
+ * DNS servers are collected from any dns* field, since they appear both at the top and in details.
  */
 export function wan(res: Row): Wan {
   const i = isObj(res.info) ? res.info : {}
@@ -74,7 +75,7 @@ export function wan(res: Row): Wan {
     .flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
     .map((v) => str(v))
     .filter((v): v is string => !!v && v !== '0.0.0.0')
-  const ip = str(v4.ip)
+  const ip = str(v4.ip) ?? str(details.ipaddr)
   const uptime = num(i.uptime)
   return {
     // A WAN link that is up counts its uptime; the status codes themselves are not documented.
@@ -84,7 +85,7 @@ export function wan(res: Row): Wan {
       status: str(i.status),
       type: str(details.wanType),
       ip,
-      gateway: str(i.gateway),
+      gateway: str(i.gateWay) ?? str(i.gateway) ?? str(details.gateway),
       mtu: num(i.mtu),
       uptime_sec: uptime !== undefined ? Math.floor(uptime) : undefined,
       mac: str(i.mac) ? normMac(str(i.mac)!) : undefined,
@@ -100,12 +101,20 @@ export function wifi(res: Row): Wifi {
   return { ssids }
 }
 
-/** misystem/topo_graph: graph is the router, its `leafs` the nodes below it, recursively. */
+/** misystem/topo_graph: graph is the router ({ name, hardware, ip, version, leafs }), its `leafs` the nodes below it, recursively. */
 export function topology(res: Row): Topology {
   const nodes: MeshNode[] = []
   const walk = (n: Row, parent?: string) => {
     const id = str(n.ip) ?? str(n.name)
-    nodes.push(pick({ name: str(n.name), ip: str(n.ip), mac: str(n.mac) ? normMac(str(n.mac)!) : undefined, backhaul: str(n.link_type), parent }))
+    nodes.push(pick({
+      name: str(n.name),
+      model: str(n.hardware),
+      ip: str(n.ip),
+      mac: str(n.mac) ? normMac(str(n.mac)!) : undefined,
+      firmware: str(n.version),
+      backhaul: str(n.link_type),
+      parent,
+    }))
     for (const leaf of rows(n.leafs)) walk(leaf, id)
   }
   if (isObj(res.graph)) walk(res.graph)
