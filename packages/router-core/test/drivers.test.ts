@@ -6,7 +6,7 @@ import { encodePassword } from '../src/drivers/tplink/client.ts'
 import { parseRawPage as tpRaw, tplink } from '../src/drivers/tplink/index.ts'
 import * as tpMap from '../src/drivers/tplink/map.ts'
 import { hashPassword } from '../src/drivers/xiaomi/client.ts'
-import { parseRawPage as miRaw, xiaomi } from '../src/drivers/xiaomi/index.ts'
+import { APIS, parseRawPage as miRaw, xiaomi } from '../src/drivers/xiaomi/index.ts'
 import * as miMap from '../src/drivers/xiaomi/map.ts'
 
 // Vectors computed independently (Python) from the algorithms the web UIs use.
@@ -31,6 +31,12 @@ test('raw reads accept only read requests', () => {
     assert.throws(() => miRaw(p, {}), /只读|拒绝/, p)
   }
   assert.throws(() => miRaw('misystem/status', { action: 'x' }), /参数/)
+  // Read-looking names the official firmware never uses are refused too (first gate: the catalog whitelist).
+  assert.throws(() => miRaw('misystem/some_new_info', {}), /清单/)
+  // A catalogued method whose name still sounds like an action is refused by the second gate.
+  assert.throws(() => miRaw('misystem/check_ip_conflict', {}), /只读/)
+  // Every API the driver itself uses is on the whitelist.
+  for (const [mod, method] of Object.values(APIS)) assert.deepEqual(miRaw(`${mod}/${method}`, {}), [mod, method])
 })
 
 test('TP-Link maps tables, link state and bands', () => {

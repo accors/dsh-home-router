@@ -1,7 +1,7 @@
 {
   "name": "dsh-home-router",
   "version": "0.1.0",
-  "description": "DeepSeek Harness 插件：让 Agent 只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。走路由器自带的 Web 管理接口，按品牌切换驱动，首个驱动为中兴（ZTE）。",
+  "description": "DeepSeek Harness 插件：让 Agent 只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。走路由器自带的 Web 管理接口，自动识别品牌：中兴（ZTE），以及实验性的 TP-Link/水星、小米、华为。",
   "type": "module",
   "main": "lib/plugin.js",
   "types": "lib/plugin.d.ts",
@@ -18,7 +18,11 @@
     "router",
     "home-network",
     "mesh",
-    "zte"
+    "zte",
+    "tp-link",
+    "mercury",
+    "xiaomi",
+    "huawei"
   ],
   "license": "MIT",
   "engines": {
@@ -66,7 +70,7 @@
     "@deepseek-ai/dsh-error": "0.2.2-rc.5",
     "@deepseek-ai/dsh-tools": "0.2.2-rc.5",
     "@deepseek-ai/schemastery": "3.19.0",
-    "@dsh-home-router/sample-kit": "workspace:*",
+    "@dsh-home-router/core": "workspace:*",
     "@types/node": "^22.0.0",
     "@types/react": "^18.3.32",
     "esbuild": "^0.28.2",

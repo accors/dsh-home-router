@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { AUTO_DRIVER } from './drivers/catalog.ts'
 import { DRIVERS } from './drivers/index.ts'
 import { RouterError } from './errors.ts'
-import type { DriverDefinition, DriverOptions, PluginSettings } from './types.ts'
+import type { DriverDefinition, DriverOptions, RouterSettings } from './types.ts'
 
-export type { PluginSettings }
+export type { RouterSettings }
 
 export const DEFAULT_ENV_FILE = join(homedir(), '.config', 'home-router', '.env')
 export const DEFAULT_PASSWORD_REF = 'ROUTER_PASSWORD'
@@ -59,7 +59,7 @@ export interface Resolved {
  * first, then the environment variable of that name, then the .env file.
  */
 export async function resolveSettings(
-  cfg: PluginSettings,
+  cfg: RouterSettings,
   lookupSecret?: SecretLookup,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<Resolved> {

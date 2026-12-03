@@ -3,7 +3,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { useId } from 'react'
 import { SettingsForm, SettingsSecretField, SettingsValueField, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import { AUTO_DRIVER, AUTO_LABEL, DRIVER_LABELS } from '../drivers/catalog.ts'
+import { AUTO_DRIVER, AUTO_LABEL, DRIVER_LABELS } from '@dsh-home-router/core/catalog'
 import type { RouterFormInjected, RouterFormState } from './form.ts'
 import { formLabels, type NS } from './locales.ts'
 

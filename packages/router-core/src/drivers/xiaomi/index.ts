@@ -4,6 +4,7 @@ import type { DriverDefinition, DriverOptions, RouterDriver } from '../../types.
 import { DRIVER_LABELS } from '../catalog.ts'
 import { normMac } from '../http.ts'
 import { XiaomiClient } from './client.ts'
+import { XIAOMI_READ_APIS } from './read-apis.ts'
 import * as map from './map.ts'
 
 type Api = readonly [module: string, method: string]
@@ -23,10 +24,17 @@ const READ = /^(get_\w+|\w+_(info|status|list|detail_all|detail_all_two)|status|
 const WRITE = /(^|_)(set|del|delete|add|edit|reboot|reset|shutdown|upgrade|flash|upload|switch|start|stop|scan|bind|unbind|apply|login|logout|cancel|clear|init|test|check|diag|clone|active|umount|opt)(_|$)/
 const UNSAFE_PARAM = /action|^op$|cmd|set|enable|switch|value|password|^on$|^off$/i
 
-/** `module/method` for any read API; parameters that could change something are refused. */
+/**
+ * `module/method` for a read API. Xiaomi writes through GET as well, so a method must be one the official
+ * firmware only reads with (catalogs/xiaomi) and must also look like a read by name; parameters that could
+ * change something are refused.
+ */
 export function parseRawPage(page: string, params: Record<string, string>): Api {
   const m = /^([a-z]+)\/([a-z0-9_]+)$/.exec(page)
   if (!m) throw new RouterError(`非法页面名: ${page}（格式为 module/method，如 misystem/devicelist）`, 'ROUTER_CONFIG')
+  if (!XIAOMI_READ_APIS.has(page)) {
+    throw new RouterError(`${page} 不在已分析固件的只读接口清单里，已拒绝`, 'ROUTER_CONFIG')
+  }
   if (m[2] !== 'init_info' && (!READ.test(m[2]) || WRITE.test(m[2]))) {
     throw new RouterError(`${page} 不是只读接口，已拒绝`, 'ROUTER_CONFIG')
   }
@@ -72,6 +80,7 @@ export const xiaomi: DriverDefinition = {
     '小米（实验性）：page 填 module/method，只允许读取类接口。常用：misystem/devicelist、misystem/status、' +
     'xqnetwork/wan_info、xqnetwork/wifi_detail_all、misystem/topo_graph、xqnetwork/get_wan_lan_port。',
   capabilities: ['info', 'status', 'devices', 'wan', 'wifi', 'topology'],
+  experimental: true,
   // init_info answers without a login (the web UI reads it to pick the password hash).
   async detect(probe) {
     const r = await probe('/cgi-bin/luci/api/xqsystem/init_info')

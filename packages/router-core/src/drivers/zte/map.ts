@@ -26,6 +26,9 @@ export function rateKbps(v: Json | undefined): number | undefined {
   return Math.round(Number(m[1]) * scale * 10) / 10
 }
 
+/** Port rates come as "1Mbps" etc., or a bare "0" on an idle port. */
+const portRate = (v: Json | undefined) => rateKbps(v) ?? (typeof v === 'string' && /^\s*0+(\.0+)?\s*$/.test(v) ? 0 : undefined)
+
 const connectedWord = (v: string | undefined) => (v === undefined ? null : /^connected$/i.test(v))
 
 export const normMac = (s: string) => s.trim().toLowerCase().replace(/-/g, ':')
@@ -145,8 +148,10 @@ export function ports(p: Page): Port[] {
     if (s) {
       // EthPortStatus 1 means unplugged; the web UI shows every other value as connected.
       out.connected = s.EthPortStatus !== '1'
-      out.rx_rate = str(s.EthPortRecvRate) ?? null
-      out.tx_rate = str(s.EthPortSendRate) ?? null
+      const rx = portRate(s.EthPortRecvRate)
+      const tx = portRate(s.EthPortSendRate)
+      if (rx !== undefined) out.rx_kbps = rx
+      if (tx !== undefined) out.tx_kbps = tx
     }
     return out
   })

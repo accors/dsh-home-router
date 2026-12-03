@@ -4,7 +4,7 @@ import {
   type SettingsFieldSpec, type SettingsFieldState, type SettingsFormActions, type SettingsFormScope, type SettingsFormShell,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { PluginSettings } from '../types.ts'
+import type { RouterSettings } from '@dsh-home-router/core/types'
 
 export const DEFAULT_REF = 'ROUTER_PASSWORD'
 const REF_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
@@ -55,12 +55,12 @@ function switchField(field: string): SettingsFieldSpec {
 }
 
 export class RouterForm {
-  private readonly form: SettingsFormModel<PluginSettings>
+  private readonly form: SettingsFormModel<RouterSettings>
   private readonly state: SnapshotStore<RouterFormState>
   readonly credential = createSnapshotStore<CredentialState>({ configured: false })
   private reads = 0
 
-  constructor(private readonly scope: SettingsFormScope<PluginSettings>, private readonly credentials: CredentialsRemote) {
+  constructor(private readonly scope: SettingsFormScope<RouterSettings>, private readonly credentials: CredentialsRemote) {
     this.form = new SettingsFormModel(scope, [
       settingsTextField('driver'),
       textField('url', (t) => /^https?:\/\/[^/\s]+/i.test(t)),

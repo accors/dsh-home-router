@@ -1,0 +1,26 @@
+{
+  "name": "@dsh-home-router/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Brand drivers, brand detection, settings and the read-only tool definitions shared by the dsh plugin and the MCP server. Never published: consumers bundle it.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/drivers/catalog.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@dsh-home-router/sample-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  },
+  "sideEffects": false
+}

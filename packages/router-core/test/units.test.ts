@@ -55,8 +55,8 @@ test('ports merges info and state rows', () => {
     ],
   }
   assert.deepEqual(zte.ports(page), [
-    { name: 'WAN', id: 'IF1', upstream: true, speed_mbps: 2500, max_speed_mbps: 2500, connected: true, rx_rate: '1Mbps', tx_rate: '2Mbps' },
-    { name: 'LAN1', id: 'IF2', upstream: false, speed_mbps: null, max_speed_mbps: 2500, connected: false, rx_rate: '0', tx_rate: '0' },
+    { name: 'WAN', id: 'IF1', upstream: true, speed_mbps: 2500, max_speed_mbps: 2500, connected: true, rx_kbps: 1000, tx_kbps: 2000 },
+    { name: 'LAN1', id: 'IF2', upstream: false, speed_mbps: null, max_speed_mbps: 2500, connected: false, rx_kbps: 0, tx_kbps: 0 },
   ])
 })
 

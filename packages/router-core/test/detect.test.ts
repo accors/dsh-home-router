@@ -7,7 +7,9 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { detectDriver } from '../src/drivers/detect.ts'
 import { DRIVERS } from '../src/drivers/index.ts'
-import { apply, Config } from '../src/plugin.ts'
+import { createSession } from '../src/session.ts'
+import { resolveSettings } from '../src/settings.ts'
+import { TOOLS } from '../src/tools.ts'
 
 type Page = [status: number, body: string]
 
@@ -37,10 +39,13 @@ const FINGERPRINTS: Record<string, Record<string, Page>> = {
 test('every driver declares its capabilities and a detector', () => {
   for (const d of Object.values(DRIVERS)) {
     assert.ok(d.capabilities.length > 0, d.id)
+    assert.equal(typeof d.experimental, 'boolean', d.id)
     assert.equal(typeof d.detect, 'function', d.id)
   }
   assert.ok(!DRIVERS.huawei!.capabilities.includes('wifi'))
   assert.ok(!DRIVERS.xiaomi!.capabilities.includes('ports'))
+  // Only the ZTE driver has been run against a live router.
+  assert.deepEqual(Object.values(DRIVERS).filter((d) => !d.experimental).map((d) => d.id), ['zte'])
 })
 
 test('detection recognises each brand from unauthenticated GETs only', async () => {
@@ -60,6 +65,17 @@ test('an unknown console or a 404 everywhere is not mistaken for a brand', async
   await s.close()
 })
 
+test('a router that never answers costs one timeout, not one per brand', async () => {
+  let requests = 0
+  const server = createServer(() => { requests++ })
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  await assert.rejects(detectDriver({ url, timeoutMs: 300 }), { code: 'ROUTER_NETWORK', message: /连接不上/ })
+  assert.equal(requests, 1)
+  server.closeAllConnections()
+  await new Promise<void>((r) => server.close(() => r()))
+})
+
 test('an unreachable address is reported as a network problem', async () => {
   const s = await site({})
   const url = s.url
@@ -67,7 +83,7 @@ test('an unreachable address is reported as a network problem', async () => {
   await assert.rejects(detectDriver({ url }), { code: 'ROUTER_NETWORK' })
 })
 
-test('plugin: auto detects once, then router_status names the driver and its capabilities', async () => {
+test('session: auto detects once, then router_status names the driver and its capabilities', async () => {
   const s = await site({
     ...FINGERPRINTS.xiaomi,
     '/cgi-bin/luci/api/xqsystem/login': [200, JSON.stringify({ code: 0, token: 'tok' })],
@@ -76,22 +92,14 @@ test('plugin: auto detects once, then router_status names the driver and its cap
   })
   const env = join(mkdtempSync(join(tmpdir(), 'router-detect-')), '.env')
   writeFileSync(env, `ROUTER_URL=${s.url}\nROUTER_PASSWORD=pw\n`)
-  const tools = new Map<string, { execute: (a: unknown, e: unknown) => Promise<unknown> }>()
-  const disposers: (() => void)[] = []
-  const ctx = {
-    tools: { register: (d: { name: string; execute: never }) => (tools.set(d.name, d), () => tools.delete(d.name)) },
-    effect: (fn: () => () => void) => disposers.push(fn()),
-    get: () => undefined,
-  }
-  apply(ctx as never, Config({ envFile: env, idleLogoutMs: 0 }) as never)
-  const exec = { signal: new AbortController().signal }
-  const status = tools.get('router_status')!
-  const want = { wan_connected: true, online_devices: 3, driver: 'xiaomi', capabilities: [...DRIVERS.xiaomi!.capabilities] }
-  assert.deepEqual(await status.execute({}, exec), want)
-  assert.deepEqual(await status.execute({}, exec), want)
+  const session = createSession(() => resolveSettings({ envFile: env, idleLogoutMs: 0 }, undefined, {}))
+  const status = TOOLS.find((t) => t.name === 'router_status')!
+  const want = { wan_connected: true, online_devices: 3, driver: 'xiaomi', capabilities: [...DRIVERS.xiaomi!.capabilities], experimental: true }
+  assert.deepEqual(await status.execute(session, {}), want)
+  assert.deepEqual(await status.execute(session, {}), want)
   // One detection probe, one login (the second init_info read is the login's own).
   assert.equal(s.seen.filter((r) => r.includes('init_info')).length, 2)
   assert.equal(s.seen.filter((r) => r.includes('xqsystem/login')).length, 1)
-  disposers.forEach((d) => d())
+  session.close()
   await s.close()
 })

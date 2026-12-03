@@ -1,0 +1,42 @@
+{
+  "name": "home-router-mcp",
+  "version": "0.1.0",
+  "description": "MCP 服务：让 AI 助手只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。走路由器自带的 Web 管理接口，自动识别品牌（中兴、TP-Link/水星、小米、华为）。",
+  "type": "module",
+  "bin": {
+    "home-router-mcp": "lib/cli.js"
+  },
+  "files": [
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "router",
+    "home-network",
+    "mesh",
+    "zte",
+    "tp-link",
+    "xiaomi",
+    "huawei"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -b && node scripts/bundle.mjs",
+    "typecheck": "tsc -b",
+    "test": "node --test test/",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@dsh-home-router/core": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0"
+  }
+}

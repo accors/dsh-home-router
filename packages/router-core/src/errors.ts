@@ -1,5 +1,3 @@
-import { HarnessError } from '@deepseek-ai/dsh-error'
-
 export type ErrorCode =
   | 'ROUTER_CONFIG'
   | 'ROUTER_NETWORK'
@@ -11,9 +9,13 @@ export type ErrorCode =
   | 'ROUTER_PAGE_ERROR'
   | 'ROUTER_NOT_FOUND'
 
-export class RouterError extends HarnessError {
+/** A failure the model should see as is: the message is written for it, the code says what kind. */
+export class RouterError extends Error {
+  readonly code: ErrorCode
+
   constructor(message: string, code: ErrorCode, options?: ErrorOptions) {
-    super(message, code, options)
+    super(message, options)
     this.name = 'RouterError'
+    this.code = code
   }
 }

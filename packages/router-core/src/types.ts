@@ -28,6 +28,7 @@ export type RouterStatus = {
   /** Added by the plugin: the driver in use and the queries it maps. */
   driver?: string
   capabilities?: Capability[]
+  experimental?: boolean
 }
 
 export type Device = {
@@ -79,9 +80,9 @@ export type Port = {
   speed_mbps: number | 'auto' | null
   max_speed_mbps: number | 'auto' | null
   connected?: boolean
-  /** Live rates from the router's point of view, as the router words them. */
-  rx_rate?: string | null
-  tx_rate?: string | null
+  /** Live rates in Kbps from the router's point of view (rx: received by the router on this port). */
+  rx_kbps?: number
+  tx_kbps?: number
 }
 
 export type Ssid = {
@@ -155,13 +156,15 @@ export interface DriverDefinition {
   /** Tells the model what `router_raw`'s `page` means for this brand. */
   rawHint: string
   capabilities: readonly Capability[]
+  /** Written from firmware or other projects and not yet run against a live router: treat its data with care. */
+  experimental: boolean
   /** True when the web console at the probed address looks like this brand's. */
   detect(probe: Probe): Promise<boolean>
   create(options: DriverOptions): RouterDriver
 }
 
-/** Plain (non-volatile) values of the plugin settings. The password is never one of them. */
-export interface PluginSettings {
+/** Plain values of the settings a host passes in. The password is never one of them. */
+export interface RouterSettings {
   driver?: string
   url?: string
   username?: string

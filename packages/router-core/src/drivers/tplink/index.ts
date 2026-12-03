@@ -80,6 +80,7 @@ export const tplink: DriverDefinition = {
     'TP-Link / 水星（实验性）：page 填 module.section，表格类写成 table:module.section。常用：table:hosts_info.online_host、' +
     'network.wan_status、protocol.wan、device_info.info、table:port_manage.dev_info、table:hyfi.connected_ext、wireless.wlan_host_2g。',
   capabilities: ['info', 'status', 'devices', 'wan', 'ports', 'wifi', 'topology'],
+  experimental: true,
   // The dynaform front end, with the password encoding the web UI logs in with (TP-Link and Mercury alike).
   async detect(probe) {
     const r = await probe('/web-static/dynaform/class.js')

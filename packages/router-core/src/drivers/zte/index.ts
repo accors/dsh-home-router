@@ -62,6 +62,7 @@ export const zte: DriverDefinition = {
     '中兴：page 填数据页 tag，hiddenData 类页面写成 hiddenData/tag。常用：vue_client_data（终端实时速率）、' +
     'localnet_lan_info_lua、vue_topo_data、vue_mainwan_data、wlanConfig_data、vue_internet_ethport_data。',
   capabilities: ['info', 'status', 'devices', 'wan', 'ports', 'wifi', 'topology'],
+  experimental: false,
   // The login token the Vue web console hands out before login.
   async detect(probe) {
     const r = await probe('/?_type=loginsceneData&_tag=login_token_json')

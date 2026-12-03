@@ -12,8 +12,7 @@
     "emitDeclarationOnly": false
   },
   "include": [
-    "src/client",
-    "src/drivers/catalog.ts"
+    "src/client"
   ],
   "exclude": []
 }

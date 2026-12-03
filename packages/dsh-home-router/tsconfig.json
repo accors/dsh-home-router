@@ -21,7 +21,7 @@
   ],
   "references": [
     {
-      "path": "../sample-kit"
+      "path": "../router-core"
     }
   ]
 }

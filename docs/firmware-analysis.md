@@ -42,5 +42,5 @@ TP-Link 旗下品牌。水星 X30G V2.0（Wi-Fi 6）的固件与 TP-Link 易展�
 
 ## 例外：登录用的固定常量
 
-驱动要能登录，就得照抄厂商前端里写死的几串常量：TP-Link 编码密码用的固定字符串和字典，小米密码哈希里混入的固定密钥。这些常量没法重写，是为了兼容才必须用的数据（很多开源项目都收录了），经维护者同意后放进 `packages/dsh-home-router/src/drivers/tplink/client.ts` 和 `drivers/xiaomi/client.ts`。除这几串常量外，登录算法是自己重写的代码，不收录其他厂商代码。
+驱动要能登录，就得照抄厂商前端里写死的几串常量：TP-Link 编码密码用的固定字符串和字典，小米密码哈希里混入的固定密钥。这些常量没法重写，是为了兼容才必须用的数据（很多开源项目都收录了），经维护者同意后放进 `packages/router-core/src/drivers/tplink/client.ts` 和 `drivers/xiaomi/client.ts`。除这几串常量外，登录算法是自己重写的代码，不收录其他厂商代码。
 

@@ -2,6 +2,8 @@
 
 [DeepSeek Harness（dsh）](https://github.com/deepseek-ai/deepseek-harness) 插件：让 Agent 只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。
 
+不用 dsh？同一组工具也有 MCP 版：[home-router-mcp](../router-mcp)，可接入 Claude Code、Claude Desktop、Cursor 等客户端。
+
 - 调用路由器自带的 Web 管理接口，不改固件、不需要 SSH/Telnet、不经过云端。
 - 自动识别路由器品牌（也可手动指定），所有品牌返回同一套字段（速率 Kbps、流量字节、时长秒）。目前支持中兴（ZTE）新版管理界面；TP-Link 和小米为实验性驱动，按官方固件编写；华为为实验性驱动，按开源项目整理（华为不公开固件）；三者都尚未在真机上验证。
 - **只读**：不会修改路由器任何设置。密码类字段（含 Wi-Fi 密码、WPS PIN）在返回给模型前一律打码，宽带账号换成 `wan_username`，其他账号换成 `username`。
@@ -10,11 +12,11 @@
 
 | 工具 | 用途 |
 |---|---|
-| `router_status` | 总览：是否联网、实时上下行速率、在线设备数、Mesh 节点数；并给出所用驱动（`driver`）和它支持的查询（`capabilities`） |
+| `router_status` | 总览：是否联网、实时上下行速率、在线设备数、Mesh 节点数；并给出所用驱动（`driver`）、它支持的查询（`capabilities`），以及驱动是否尚未经真机验证（`experimental`） |
 | `router_devices` | 终端列表（`include_offline` 含离线历史设备） |
 | `router_device` | 按 MAC 查询单个终端，附带路由器返回的全部原始信息 |
 | `router_wan` | 拨号方式与状态、IP、网关、DNS、IPv6、MTU、在线时长、速率 |
-| `router_ports` | 网口是否接线、协商/最大速率（Mbps）、实时收发速率 |
+| `router_ports` | 网口是否接线、协商/最大速率（Mbps）、实时收发速率（Kbps） |
 | `router_wifi` | SSID、启用状态、加密方式、MLO |
 | `router_topology` | Mesh 主路由与子节点：型号、IP、固件、回程方式与速率、下挂终端数 |
 | `router_info` | 主路由品牌、型号、固件、序列号、运行时长 |
@@ -65,7 +67,9 @@ chmod 600 ~/.config/home-router/.env
 
 - 路由器密码多次输错会锁定登录（次数因型号而异）。插件登录失败**不会自动重试**。
 - 浏览器里已登录路由器后台时，插件不会抢占会话，会报 `ROUTER_SESSION_BUSY`，请先在浏览器中退出。
-- `router_raw` 拒绝会修改设置的参数，因为部分路由器能通过 GET 参数改配置。
+- `router_raw` 拒绝会修改设置的参数，因为部分路由器能通过 GET 参数改配置。小米的读写都走 GET，因此只放行官方固件里仅用于读取的接口（清单由 `catalogs/xiaomi` 生成），且方法名还要像读取。
+- **密码对同机的其他工具不设防**：只读限制只约束这组工具本身。如果同一个 Agent 还能执行命令或读文件，它可以直接读到 `.env` 里的管理密码。在 dsh 里请用设置页把密码存进凭据存储，而不是 `.env`；路由器支持只读管理账号时，优先用只读账号。
+- **会发给模型的数据**：设备名称、MAC、IP、路由器型号和序列号等会原样出现在工具结果里，随对话发给模型服务商；`router_device` 要靠真实 MAC 查设备，因此这些标识不做替换。打码只针对密码、密钥和账号名。
 
 ## 支持的路由器
 
@@ -104,9 +108,10 @@ pnpm run build   # 插件宿主侧打包为 lib/plugin.js，设置页打包为 l
 cd packages/dsh-home-router && pnpm pack   # 生成可安装的 .tgz（务必用 pnpm，而不是 npm）
 ```
 
-- `src/drivers/<品牌>/`：一个品牌一个驱动，实现 `src/types.ts` 中的 `RouterDriver`，返回统一字段。新增品牌时在 `src/drivers/index.ts` 和 `src/drivers/catalog.ts` 注册。
+- 驱动、自动识别、配置读取和工具定义都在 [`packages/router-core`](../router-core)，与 MCP 服务 [`home-router-mcp`](../router-mcp) 共用；本包只是 dsh 适配层（注册工具、凭据存储、设置页）。
+- `router-core/src/drivers/<品牌>/`：一个品牌一个驱动，实现 `router-core/src/types.ts` 中的 `RouterDriver`，返回统一字段。新增品牌时在 `drivers/index.ts` 和 `drivers/catalog.ts` 注册。
 - `src/client/`：插件页上的设置页（浏览器侧）。`scripts/bundle.mjs` 把它打包成 dsh 客户端模块加载器要求的格式。
-- 打码规则来自仓库内的 `@dsh-home-router/sample-kit`，构建时直接打包进 `lib/plugin.js`，发布出去的包没有额外依赖。
+- `@dsh-home-router/core` 和打码规则 `@dsh-home-router/sample-kit` 构建时直接打包进 `lib/plugin.js`，发布出去的包没有额外依赖。
 - 设置页只在以包名挂载时出现；本地调试工具可用 `dsh headless --patch ./dev.patch.yml "..."`（以绝对路径挂载，不带设置页）。
 
 ## 许可
