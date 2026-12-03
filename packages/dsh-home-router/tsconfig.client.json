@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [],
+    "emitDeclarationOnly": false
+  },
+  "include": [
+    "src/client",
+    "src/drivers/catalog.ts"
+  ],
+  "exclude": []
+}

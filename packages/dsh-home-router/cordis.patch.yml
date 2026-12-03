@@ -1,0 +1,7 @@
+# dsh-home-router: read-only tools for home routers (router_*).
+# Fill in the address on the plugin's settings page; the password goes to the
+# credential store (reference ROUTER_PASSWORD), never into this file.
+- insert:
+    - id: home-router
+      name: dsh-home-router
+      config: {}

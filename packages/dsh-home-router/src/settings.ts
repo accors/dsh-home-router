@@ -1,0 +1,92 @@
+/** Resolves the driver, router address and credentials from plugin settings, the credential store, environment and a .env file. */
+import { readFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { DRIVERS } from './drivers/index.ts'
+import { RouterError } from './errors.ts'
+import type { DriverDefinition, DriverOptions, PluginSettings } from './types.ts'
+
+export type { PluginSettings }
+
+export const DEFAULT_ENV_FILE = join(homedir(), '.config', 'home-router', '.env')
+export const DEFAULT_PASSWORD_REF = 'ROUTER_PASSWORD'
+
+/** Parses a docker-compose style .env: KEY=VALUE, optional `export `, quotes and # comments. */
+export function parseEnv(text: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    if (!line || line.startsWith('#')) continue
+    const eq = line.indexOf('=')
+    if (eq <= 0) continue
+    const key = line.slice(0, eq).replace(/^export\s+/, '').trim()
+    let v = line.slice(eq + 1).trim()
+    const q = v[0]
+    if ((q === '"' || q === "'") && v.length >= 2 && v.endsWith(q)) v = v.slice(1, -1)
+    else {
+      const hash = v.indexOf(' #')
+      if (hash >= 0) v = v.slice(0, hash).trim()
+    }
+    out[key] = v
+  }
+  return out
+}
+
+function readEnvFile(path: string, explicit: boolean): Record<string, string> {
+  try {
+    return parseEnv(readFileSync(path, 'utf8'))
+  } catch (err) {
+    if (!explicit && (err as NodeJS.ErrnoException).code === 'ENOENT') return {}
+    throw new RouterError(`读取 ${path} 失败: ${(err as Error).message}`, 'ROUTER_CONFIG', { cause: err })
+  }
+}
+
+const truthy = (v: string | undefined) => /^(1|true|yes|on)$/i.test(v ?? '')
+
+/** Looks up a stored secret by reference; undefined means "not stored". */
+export type SecretLookup = (ref: string) => Promise<string | undefined>
+
+export interface Resolved {
+  driver: DriverDefinition
+  options: DriverOptions
+}
+
+/**
+ * Settings win for non-secret fields, then ROUTER_* environment variables, then the .env file.
+ * The password never comes from settings: the credential store (by reference, default ROUTER_PASSWORD)
+ * first, then the environment variable of that name, then the .env file.
+ */
+export async function resolveSettings(
+  cfg: PluginSettings,
+  lookupSecret?: SecretLookup,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<Resolved> {
+  const fileExplicit = Boolean(cfg.envFile || env.ROUTER_ENV_FILE)
+  const path = cfg.envFile || env.ROUTER_ENV_FILE || DEFAULT_ENV_FILE
+  const file = readEnvFile(path, fileExplicit)
+  const get = (k: string) => env[k] || file[k] || undefined
+
+  const driverId = cfg.driver || get('ROUTER_DRIVER') || 'zte'
+  const driver = DRIVERS[driverId]
+  if (!driver) throw new RouterError(`不支持的路由器类型: ${driverId}（可选: ${Object.keys(DRIVERS).join(', ')}）`, 'ROUTER_CONFIG')
+
+  const url = (cfg.url || get('ROUTER_URL') || '').replace(/\/+$/, '')
+  if (!url) throw new RouterError(`未设置路由器地址：在插件设置中填写，或设置 ROUTER_URL（环境变量或 ${path}），如 http://192.168.5.1`, 'ROUTER_CONFIG')
+  if (!/^https?:\/\/[^/]+/i.test(url)) throw new RouterError(`路由器地址格式不对: ${url}（应以 http:// 或 https:// 开头）`, 'ROUTER_CONFIG')
+
+  const ref = cfg.passwordRef || DEFAULT_PASSWORD_REF
+  const password = (await lookupSecret?.(ref)) || get(ref) || ''
+  if (!password) throw new RouterError(`未设置管理密码：在插件设置中填写，或设置 ${ref}（环境变量或 ${path}）`, 'ROUTER_CONFIG')
+
+  return {
+    driver,
+    options: {
+      url,
+      password,
+      username: cfg.username || get('ROUTER_USERNAME'),
+      insecure: cfg.insecure || truthy(get('ROUTER_INSECURE')),
+      timeoutMs: cfg.timeoutMs,
+      idleLogoutMs: cfg.idleLogoutMs,
+    },
+  }
+}

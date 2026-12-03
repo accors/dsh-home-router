@@ -1,0 +1,109 @@
+# dsh-home-router
+
+[DeepSeek Harness（dsh）](https://github.com/deepseek-ai/deepseek-harness) 插件：让 Agent 只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。
+
+- 调用路由器自带的 Web 管理接口，不改固件、不需要 SSH/Telnet、不经过云端。
+- 按品牌切换驱动，所有品牌返回同一套字段（速率 Kbps、流量字节、时长秒）。目前支持中兴（ZTE）新版管理界面。
+- **只读**：不会修改路由器任何设置。密码类字段在返回给模型前一律打码。
+
+## 工具
+
+| 工具 | 用途 |
+|---|---|
+| `router_status` | 总览：是否联网、实时上下行速率、在线设备数、Mesh 节点数 |
+| `router_devices` | 终端列表（`include_offline` 含离线历史设备） |
+| `router_device` | 按 MAC 查询单个终端，附带路由器返回的全部原始信息 |
+| `router_wan` | 拨号方式与状态、IP、网关、DNS、IPv6、MTU、在线时长、速率 |
+| `router_ports` | 网口是否接线、协商/最大速率（Mbps）、实时收发速率 |
+| `router_wifi` | SSID、启用状态、加密方式、MLO |
+| `router_topology` | Mesh 主路由与子节点：型号、IP、固件、回程方式与速率、下挂终端数 |
+| `router_info` | 主路由品牌、型号、固件、序列号、运行时长 |
+| `router_raw` | 只读读取任意原始数据页（其他工具缺字段时使用） |
+
+## 安装与设置
+
+```sh
+dsh plugin --profile <profile> add dsh-home-router
+```
+
+打开 dsh 的 **插件** 页，在 `dsh-home-router` 这一行点 **配置**，填写：
+
+- **路由器类型**、**管理地址**（如 `http://192.168.5.1`）、**管理员账号**（可留空）
+- **管理密码**：保存后写入 dsh 的凭据存储（引用名 `ROUTER_PASSWORD`），不会写进配置文件，页面上也只显示“已设置”。
+- 可选：HTTPS 自签名证书跳过校验、请求超时、空闲自动退出时间。
+
+### 命令行 / 无界面环境
+
+没有设置页时（如 `dsh headless`），可以用环境变量或 `.env` 文件，默认读取 `~/.config/home-router/.env`（docker-compose 写法）：
+
+```sh
+mkdir -p ~/.config/home-router
+cat > ~/.config/home-router/.env <<'EOF'
+ROUTER_DRIVER=zte
+ROUTER_URL=http://192.168.5.1
+ROUTER_PASSWORD=你的管理密码
+# ROUTER_USERNAME=admin     可选，默认从路由器读取
+# ROUTER_INSECURE=1         HTTPS 自签名证书时跳过校验
+EOF
+chmod 600 ~/.config/home-router/.env
+```
+
+优先级：设置页 > 环境变量 > `.env`；密码按 凭据存储 > 环境变量 > `.env` 的顺序查找。
+
+| 设置 | 默认 | 说明 |
+|---|---|---|
+| `driver` | `zte` | 路由器品牌/管理界面类型 |
+| `url` | — | 管理地址 |
+| `username` | — | 管理员账号，留空从路由器读取 |
+| `passwordRef` | `ROUTER_PASSWORD` | 密码在凭据存储/环境变量中的名字 |
+| `insecure` | `false` | HTTPS 自签名证书时跳过校验 |
+| `timeoutMs` | `15000` | 单次请求超时 |
+| `idleLogoutMs` | `60000` | 空闲多久后自动退出登录；路由器同一时间只允许一个管理会话，退出后浏览器即可正常登录。`0` 表示不退出 |
+| `envFile` | `~/.config/home-router/.env` | `.env` 路径 |
+
+## 安全说明
+
+- 路由器密码多次输错会锁定登录（次数因型号而异）。插件登录失败**不会自动重试**。
+- 浏览器里已登录路由器后台时，插件不会抢占会话，会报 `ROUTER_SESSION_BUSY`，请先在浏览器中退出。
+- `router_raw` 拒绝会修改设置的参数，因为部分路由器能通过 GET 参数改配置。
+
+## 支持的路由器
+
+| 驱动 | 说明 | 已验证 |
+|---|---|---|
+| `zte` | 中兴新版 Vue 管理界面（2022 年以后的大多数 Wi-Fi 6/7 家用路由器）。旧版界面、光猫、5G CPE 不支持 | 一台中兴 Mesh 路由器，含 Mesh 子节点 |
+
+某个页面在你的型号上不存在时，工具返回 `ROUTER_NOT_SUPPORTED`。欢迎提交 issue 反馈型号，或贡献其他品牌的驱动。
+
+## 错误码
+
+| code | 含义 |
+|---|---|
+| `ROUTER_CONFIG` | 缺少地址/密码或设置不合法 |
+| `ROUTER_NETWORK` | 连不上路由器或超时 |
+| `ROUTER_LOGIN_REJECTED` | 密码错误等登录失败（不会重试） |
+| `ROUTER_LOGIN_LOCKED` | 登录已被路由器锁定 |
+| `ROUTER_SESSION_BUSY` | 已有其他管理会话在线 |
+| `ROUTER_NOT_SUPPORTED` | 该型号没有这个页面 |
+| `ROUTER_NOT_FOUND` | 找不到指定设备 |
+| `ROUTER_PAGE_ERROR` / `ROUTER_HTTP` | 路由器返回错误 |
+
+## 开发
+
+本包位于 [dsh-home-router](../../README.md) monorepo 中，在仓库根目录执行：
+
+```sh
+pnpm install
+pnpm test        # 全部包的单元测试
+pnpm run build   # 插件宿主侧打包为 lib/plugin.js，设置页打包为 lib/client.js
+cd packages/dsh-home-router && pnpm pack   # 生成可安装的 .tgz（务必用 pnpm，而不是 npm）
+```
+
+- `src/drivers/<品牌>/`：一个品牌一个驱动，实现 `src/types.ts` 中的 `RouterDriver`，返回统一字段。新增品牌时在 `src/drivers/index.ts` 和 `src/drivers/catalog.ts` 注册。
+- `src/client/`：插件页上的设置页（浏览器侧）。`scripts/bundle.mjs` 把它打包成 dsh 客户端模块加载器要求的格式。
+- 打码规则来自仓库内的 `@dsh-home-router/sample-kit`，构建时直接打包进 `lib/plugin.js`，发布出去的包没有额外依赖。
+- 设置页只在以包名挂载时出现；本地调试工具可用 `dsh headless --patch ./dev.patch.yml "..."`（以绝对路径挂载，不带设置页）。
+
+## 许可
+
+MIT
