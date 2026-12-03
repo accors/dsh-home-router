@@ -1,12 +1,12 @@
 name: Publish
 
-# Pushing a tag such as v0.1.1 stages home-router-mcp and dsh-home-router on npm. Staged versions are not
-# public: a maintainer approves each one on npmjs.com (Staged Packages) with 2FA before it goes live.
-# npm authenticates the publish job by trusted publishing (OIDC): there is no npm token in the repository,
-# and on npmjs.com the trusted publisher may only stage, from this workflow and the npm environment.
+# Pushing a tag such as v0.1.2 publishes home-router-mcp and dsh-home-router on npm. The publish job runs in
+# the npm environment, which waits for the maintainer to approve the deployment on GitHub and accepts only
+# v* tags. npm authenticates the job by trusted publishing (OIDC): there is no npm token in the repository,
+# and on npmjs.com the trusted publisher accepts only this workflow and the npm environment.
 #
 # Two jobs so that dependency code never runs where the OIDC token can be minted: build installs, tests and
-# packs the tarballs; publish only downloads them and stages them. Actions are pinned to commits.
+# packs the tarballs; publish only downloads and publishes them. Actions are pinned to commits.
 on:
   push:
     tags: ['v*']
@@ -82,10 +82,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      # Trusted publishing needs npm 11.5.1 or later, npm stage a recent one; pinned, not "latest".
+      # Trusted publishing needs npm 11.5.1 or later; pinned, not "latest".
       - run: npm install -g npm@12.2.3
-      - name: Stage on npm
+      - name: Publish on npm
         run: |
           cd dist-npm
           sha256sum -c SHA256SUMS
-          for tgz in *.tgz; do npm stage publish "./$tgz"; done
+          for tgz in *.tgz; do npm publish "./$tgz"; done
