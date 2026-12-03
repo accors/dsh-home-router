@@ -26,8 +26,13 @@ put('www/luci-static/resources/view/status/include/10_dhcp.js', "'use strict';'r
 put('www/luci-static/resources/network.js', "'use strict';'require rpc';var b=rpc.declare({object:'luci-rpc',method:'getNetworkDevices',expect:{'':{}}});")
 put('www/luci-static/resources/view/system/reboot.js', "'use strict';'require rpc';var c=rpc.declare({object:'system',method:'reboot',expect:{result:0}});uci.load('system');")
 put('usr/share/rpcd/ucode/luci', "'use strict';\nconst methods = {\n\tgetVersion: {\n\t\tcall: function() { return {}; }\n\t},\n\tsetPassword: {\n\t\targs: {}\n\t}\n};\n\nreturn { luci: methods };\n")
-symlinkSync('/etc', join(root, 'escape'))
-after(() => rmSync(root, { recursive: true, force: true }))
+// A real directory outside the tree, holding a file a link inside the tree points at.
+const outside = mkdtempSync(join(tmpdir(), 'fwkit-outside-'))
+writeFileSync(join(outside, 'hostname'), 'outside\n')
+after(() => {
+  rmSync(root, { recursive: true, force: true })
+  rmSync(outside, { recursive: true, force: true })
+})
 
 test('source parsers', () => {
   assert.deepEqual(declaredCalls("rpc.declare({object:'a',method:'b',expect:{'':{}}});rpc.declare({ object: \"c\", method: \"d\" })"), ['a.b', 'c.d'])
@@ -55,7 +60,17 @@ test('OpenWrt: pages, access from ACLs, callers through libraries, coverage', ()
 
 test('the tree is read without leaving it', () => {
   const fs = new Rootfs(root)
-  assert.equal(fs.read('escape/hostname'), undefined)
   assert.equal(fs.read('../../etc/passwd'), undefined)
   assert.ok(fs.read('etc/openwrt_release'))
+})
+
+test('a link inside the tree pointing outside it is not followed', (t) => {
+  // Windows: a junction needs no admin rights (a plain symlink fails with EPERM there), and its target exists.
+  try {
+    symlinkSync(outside, join(root, 'escape'), process.platform === 'win32' ? 'junction' : 'dir')
+  } catch (err) {
+    t.skip(`cannot create a link here: ${(err as Error).message}`)
+    return
+  }
+  assert.equal(new Rootfs(root).read('escape/hostname'), undefined)
 })
