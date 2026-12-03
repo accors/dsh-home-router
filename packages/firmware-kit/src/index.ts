@@ -1,14 +1,16 @@
 import { CATEGORIES, type Category } from '@dsh-home-router/sample-kit'
 import { analyzeOpenwrt } from './analyzers/openwrt.ts'
+import { analyzeTplinkDs } from './analyzers/tplink-ds.ts'
 import { Rootfs } from './fs.ts'
 import { SCHEMA_VERSION, type Endpoint, type FirmwareCatalog, type FirmwareInfo, type Finding } from './types.ts'
 
 export * from './types.ts'
 export { Rootfs } from './fs.ts'
 
-const ANALYZERS: ((fs: Rootfs) => Finding | undefined)[] = [analyzeOpenwrt]
+const ANALYZERS: ((fs: Rootfs) => Finding | undefined)[] = [analyzeOpenwrt, analyzeTplinkDs]
 
-export function analyze(root: string, source?: FirmwareInfo['source']): FirmwareCatalog {
+/** `info` fills what the image does not say about itself (model and version are often only in the file name). */
+export function analyze(root: string, source?: FirmwareInfo['source'], info: Omit<FirmwareInfo, 'source'> = {}): FirmwareCatalog {
   const fs = new Rootfs(root)
   const findings = ANALYZERS.map((a) => a(fs)).filter((f): f is Finding => !!f)
   const endpoints = new Map<string, Endpoint>()
@@ -21,7 +23,7 @@ export function analyze(root: string, source?: FirmwareInfo['source']): Firmware
   return {
     schemaVersion: SCHEMA_VERSION,
     kind: 'firmware-catalog',
-    firmware: { ...Object.assign({}, ...findings.map((f) => f.firmware ?? {})), ...(source ? { source } : {}) },
+    firmware: { ...Object.assign({}, ...findings.map((f) => f.firmware ?? {})), ...info, ...(source ? { source } : {}) },
     stacks: findings.map((f) => f.stack),
     pages: findings.flatMap((f) => f.pages),
     endpoints: list,

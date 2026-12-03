@@ -196,6 +196,25 @@ const rawText = (v: Val | undefined): string => {
   return Object.entries(v).filter(([k]) => k !== 'children').map(([, x]) => rawText(x)).join(' ')
 }
 
+/** Plain-data view of a parsed literal: expressions the reader does not interpret become null. */
+export type Literal = string | boolean | null | Literal[] | { [k: string]: Literal }
+
+const plain = (v: Val): Literal => {
+  if (v instanceof Raw) return null
+  if (Array.isArray(v)) return v.map(plain)
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v).filter(([k]) => !k.startsWith('__raw')).map(([k, x]) => [k, plain(x)]))
+  }
+  return v
+}
+
+/** Reads the object or array literal starting at `start` (a "{" or "["), without evaluating anything. */
+export function readLiteral(text: string, start: number): { value: Literal; end: number } {
+  const r = new Reader(text, start)
+  const v = r.value()
+  return { value: plain(v), end: r.i }
+}
+
 /** webpack 3/4 runtime: e+"."+{0:"3f2a1b0",1:"9c8d7e6"}[e]+".js" → id → file URL (next to the runtime script). */
 export function webpackChunkMap(files: ScriptFile[]): Map<string, string> {
   const map = new Map<string, string>()

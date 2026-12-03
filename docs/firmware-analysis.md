@@ -22,7 +22,8 @@
 | 步骤 | 内容 | 状态 |
 |---|---|---|
 | 1 | `firmware-kit` 骨架和 OpenWrt（ubus/rpcd）分析器，用 OpenWrt 官方固件验证 | 已完成 |
-| 2 | 老式 LuCI（Lua 控制器）分析器，覆盖小米和 TP-Link；需要解包工具（unblob 或 squashfs-tools） | 下一步 |
+| 2a | TP-Link dynaform 分析器（`/stok=…/ds` JSON 接口：`uci.js` 定义模块和段，页面的 `$.query/$.modify/$.add/$.del/$.action` 决定读写），用 TL-XDR6010 V2.0 验证 | 已完成 |
+| 2b | 小米分析器（老式 LuCI Lua 控制器） | 下一步 |
 | 3 | 后台前端分析接入 `firmware-kit`（复用采集扩展的静态目录代码），处理中兴这类 Lua 页面后台 | 计划中 |
 | 4 | 从固件目录生成驱动骨架，驱动标为实验性 | 计划中 |
 | 5 | 先支持的品牌：TP-Link、小米 | — |

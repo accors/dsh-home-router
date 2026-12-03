@@ -14,3 +14,4 @@
 | 文件 | 固件 | 说明 |
 |---|---|---|
 | [`openwrt/openwrt-25.12.6-x86-64.json`](openwrt/openwrt-25.12.6-x86-64.json) | OpenWrt 25.12.6，x86/64 | 用来验证 OpenWrt（ubus/rpcd）分析器；拓扑缺失属正常，OpenWrt 本身没有 Mesh 拓扑接口 |
+| [`tplink/tl-xdr6010-v2-1.0.9.json`](tplink/tl-xdr6010-v2-1.0.9.json) | TP-Link TL-XDR6010 易展版 V2.0，1.0.9 Build 20240205 | 第一个 TP-Link（dynaform `/ds` 接口）目录；固件未加密，squashfs 直接解出。未被任何页面引用的接口读写记为 unknown |

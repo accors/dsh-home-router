@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * firmware-kit analyze <rootfs-dir> [--url <download-url> --sha256 <hash>] [--out <file.json>]
+ * firmware-kit analyze <rootfs-dir> [--url <download-url> --sha256 <hash>] [--vendor V --model M --version X] [--out <file.json>]
  *
  * <rootfs-dir> is a firmware root filesystem already unpacked (for example with unblob or unsquashfs).
  * Nothing in it is executed.
@@ -12,11 +12,14 @@ import { analyze } from './index.ts'
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { url: { type: 'string' }, sha256: { type: 'string' }, out: { type: 'string' } },
+  options: {
+    url: { type: 'string' }, sha256: { type: 'string' }, out: { type: 'string' },
+    vendor: { type: 'string' }, model: { type: 'string' }, version: { type: 'string' },
+  },
 })
 const [cmd, root] = positionals
 if (cmd !== 'analyze' || !root) {
-  console.error('usage: firmware-kit analyze <rootfs-dir> [--url <download-url> --sha256 <hash>] [--out <file.json>]')
+  console.error('usage: firmware-kit analyze <rootfs-dir> [--url <download-url> --sha256 <hash>] [--vendor V --model M --version X] [--out <file.json>]')
   process.exit(2)
 }
 if (!!values.url !== !!values.sha256) {
@@ -24,7 +27,8 @@ if (!!values.url !== !!values.sha256) {
   process.exit(2)
 }
 
-const catalog = analyze(root, values.url ? { url: values.url, sha256: values.sha256!.toLowerCase() } : undefined)
+const info = Object.fromEntries((['vendor', 'model', 'version'] as const).filter((k) => values[k]).map((k) => [k, values[k]!]))
+const catalog = analyze(root, values.url ? { url: values.url, sha256: values.sha256!.toLowerCase() } : undefined, info)
 const json = JSON.stringify(catalog, null, 1) + '\n'
 if (values.out) writeFileSync(values.out, json)
 else process.stdout.write(json)
