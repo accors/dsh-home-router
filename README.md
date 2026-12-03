@@ -13,6 +13,15 @@
 
 计划中：样本上传服务，见 [docs/collector-extension.md](docs/collector-extension.md)。
 
+## 让 AI 帮你安装
+
+把下面一句复制给你的 AI 助手：
+
+- dsh 插件：`请按 https://github.com/accors/dsh-home-router/blob/main/docs/install-dsh.md 安装并配置 dsh-home-router`
+- MCP 服务：`请按 https://github.com/accors/dsh-home-router/blob/main/docs/install-mcp.md 安装并配置 home-router-mcp`
+
+助手会让你自己填路由器密码，不会在对话里问你要。
+
 ## 开发
 
 ```sh
