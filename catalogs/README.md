@@ -18,6 +18,7 @@
 | [`tplink/tl-xdr3010-v8-1.0.6.json`](tplink/tl-xdr3010-v8-1.0.6.json) | TP-Link TL-XDR3010 易展版 V8.0，1.0.6，瑞昱方案 | squashfs，与 XDR6010 同一套 dynaform 接口 |
 | [`tplink/tl-xdr6080-v1-1.0.17.json`](tplink/tl-xdr6080-v1-1.0.17.json) | TP-Link TL-XDR6080 易展Turbo版 V1.0，1.0.17，高通方案 | squashfs |
 | [`tplink/tl-xdr6060-v1-1.1.8.json`](tplink/tl-xdr6060-v1-1.1.8.json) | TP-Link TL-XDR6060 易展Turbo版 V1.0，1.1.8（2021），博通方案 | UBIFS；较旧固件，没有 `port_manage`，网口只有 WAN 口检测 |
+| [`mercury/x30g-v2-1.0.7.json`](mercury/x30g-v2-1.0.7.json) | 水星 X30G V2.0，1.0.7，高通方案 | 与 TP-Link 同一套固件：登录常量、`/ds` 接口、错误码相同（域名 melogin.cn）；没有离线终端表 `offline_host`。来源地址是水星下载中心列表页，固件文件由维护者在浏览器下载 |
 | [`xiaomi/rp04-be10000-pro-1.1.7.json`](xiaomi/rp04-be10000-pro-1.1.7.json) | 小米 BE10000 Pro（RP04），1.1.7 | 后台控制器是混淆的 Lua 字节码，未读取；接口来自明文模板和前端代码，读写按方法名判断，判断不了记为 unknown |
 | [`xiaomi/rd03-ax3000t-1.0.64.json`](xiaomi/rd03-ax3000t-1.0.64.json) | 小米 AX3000T（RD03），1.0.64，联发科 MT7981 | AX 代，联发科平台 |
 | [`xiaomi/ra72-ax6000-1.0.122.json`](xiaomi/ra72-ax6000-1.0.122.json) | 小米 AX6000（RA72），1.0.122，高通 IPQ50xx | 较早的 AX 机型，没有多 WAN、IPv6 v2、SFP 等新接口 |

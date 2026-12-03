@@ -72,7 +72,7 @@ chmod 600 ~/.config/home-router/.env
 | 驱动 | 说明 | 已验证 |
 |---|---|---|
 | `zte` | 中兴新版 Vue 管理界面（2022 年以后的大多数 Wi-Fi 6/7 家用路由器）。旧版界面、光猫、5G CPE 不支持 | 一台中兴 Mesh 路由器，含 Mesh 子节点 |
-| `tplink` | 实验性。TP-Link 易展 XDR / 7DR 系列等 tplogin.cn 新版界面（`/stok=…/ds` 接口）；非 Linux 的老机型不支持。网口状态需要固件提供 `port_manage` | 按官方固件编写：XDR3010 V8、XDR6010 V2、XDR6060 V1、XDR6080 V1；字段已用其他开源项目录下的 XDR3010 V2 真机响应核对，未经真机运行 |
+| `tplink` | 实验性。TP-Link 易展 XDR / 7DR 系列等 tplogin.cn 新版界面（`/stok=…/ds` 接口），以及用同一套固件的水星 Wi-Fi 6 机型（melogin.cn）；非 Linux 的老机型（包括多数水星、迅捷 AC 机型）不支持。网口状态需要固件提供 `port_manage` | 按官方固件编写：XDR3010 V8、XDR6010 V2、XDR6060 V1、XDR6080 V1、水星 X30G V2；字段已用其他开源项目录下的 XDR3010 V2 真机响应核对，未经真机运行 |
 | `xiaomi` | 实验性。小米 / Redmi 路由器网页后台（AX、BE 系列）。网口状态尚未适配 | 按官方固件编写：AX3000T、AX6000、BE3600、BE10000 Pro；字段已用其他开源项目录下的 Redmi AX5（RA67）真机响应核对，未经真机运行 |
 
 某个页面在你的型号上不存在时，工具返回 `ROUTER_NOT_SUPPORTED`。欢迎提交 issue 反馈型号，或贡献其他品牌的驱动。

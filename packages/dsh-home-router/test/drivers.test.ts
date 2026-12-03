@@ -174,3 +174,18 @@ test('Xiaomi: WAN gateway is gateWay; static addresses sit in details; status/li
   const t = miMap.topology({ graph: { name: 'Main', hardware: 'RX01', ip: '192.168.31.1', version: '1.0.0', leafs: [] } })
   assert.deepEqual(t.nodes[0], { name: 'Main', model: 'RX01', ip: '192.168.31.1', firmware: '1.0.0' })
 })
+
+test('TP-Link: firmware without an offline host table still lists online hosts', async () => {
+  const r = await fakeRouter((req, body) => {
+    const b = JSON.parse(body)
+    if (b.user_management) return [200, { error_code: -40210 }]
+    if (req.url === '/') return [200, { error_code: 0, stok: 's' }]
+    const tables = ([] as string[]).concat(b.hosts_info?.table ?? [])
+    if (tables.includes('offline_host')) return [200, { error_code: -40210 }]
+    return [200, { error_code: 0, hosts_info: { online_host: [{ h1: { mac: 'aa-bb-cc-00-00-01', type: '0' } }] } }]
+  })
+  const d = tplink.create({ url: r.url, password: 'pw', idleLogoutMs: 0 })
+  assert.deepEqual((await d.devices(true)).map((x) => x.mac), ['aa:bb:cc:00:00:01'])
+  assert.equal((await d.device('AA-BB-CC-00-00-01')).mac, 'aa:bb:cc:00:00:01')
+  await r.close()
+})

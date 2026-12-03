@@ -1,4 +1,7 @@
-/** Experimental driver for TP-Link China home routers with the "dynaform" web UI (易展 XDR / 7DR series). */
+/**
+ * Experimental driver for TP-Link China home routers with the "dynaform" web UI (易展 XDR / 7DR series),
+ * and Mercury (水星) models built on the same firmware (X30G: same login, same ds API, melogin.cn).
+ */
 import { RouterError } from '../../errors.ts'
 import type { DriverDefinition, DriverOptions, RouterDriver } from '../../types.ts'
 import { DRIVER_LABELS } from '../catalog.ts'
@@ -36,13 +39,19 @@ function createTplinkDriver(options: DriverOptions): RouterDriver {
   const optional = (query: Query, signal?: AbortSignal) =>
     q(query, signal).catch((err: Error) => (err.name === 'AbortError' ? Promise.reject(err) : {}))
 
+  // Some firmware (Mercury X30G) keeps no offline host table; then only online hosts are known.
+  const hosts = async (includeOffline: boolean, signal?: AbortSignal) => {
+    if (!includeOffline) return q(QUERIES.devices, signal)
+    return q(QUERIES.devicesAll, signal).catch((err: Error & { code?: string }) =>
+      err.code === 'ROUTER_PAGE_ERROR' ? q(QUERIES.devices, signal) : Promise.reject(err))
+  }
+
   return {
     info: async (signal) => map.info(await q(QUERIES.info, signal)),
     status: async (signal) => map.status({ ...(await q(QUERIES.status, signal)), ...(await optional(QUERIES.mesh, signal)) }),
-    devices: async (includeOffline, signal) =>
-      map.devices(await q(includeOffline ? QUERIES.devicesAll : QUERIES.devices, signal), includeOffline),
+    devices: async (includeOffline, signal) => map.devices(await hosts(includeOffline, signal), includeOffline),
     async device(mac, signal) {
-      const res = await q(QUERIES.devicesAll, signal)
+      const res = await hosts(true, signal)
       const want = normMac(mac)
       const h = isObj(res.hosts_info) ? res.hosts_info : {}
       for (const [online, key] of [[true, 'online_host'], [false, 'offline_host']] as const) {
@@ -68,7 +77,7 @@ export const tplink: DriverDefinition = {
   id: 'tplink',
   label: DRIVER_LABELS.tplink,
   rawHint:
-    'TP-Link（实验性）：page 填 module.section，表格类写成 table:module.section。常用：table:hosts_info.online_host、' +
+    'TP-Link / 水星（实验性）：page 填 module.section，表格类写成 table:module.section。常用：table:hosts_info.online_host、' +
     'network.wan_status、protocol.wan、device_info.info、table:port_manage.dev_info、table:hyfi.connected_ext、wireless.wlan_host_2g。',
   create: createTplinkDriver,
 }

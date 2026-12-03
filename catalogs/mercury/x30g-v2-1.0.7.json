@@ -1,0 +1,2564 @@
+{
+ "schemaVersion": 1,
+ "kind": "firmware-catalog",
+ "firmware": {
+  "vendor": "Mercury 水星",
+  "model": "X30G V2.0",
+  "version": "1.0.7 Build 220519 Rel.57787n",
+  "source": {
+   "url": "https://service.mercurycom.com.cn/download-list.html",
+   "sha256": "b47d1a7c307ee62bfdc0483abf8c4a81f85c187871794c0b7822ccfd27c34ffd"
+  }
+ },
+ "stacks": [
+  "tplink-ds"
+ ],
+ "pages": [
+  {
+   "path": "pc/AccessCtrl.htm"
+  },
+  {
+   "path": "pc/Basic.htm"
+  },
+  {
+   "path": "pc/BasicEptManagement.htm"
+  },
+  {
+   "path": "pc/BasicNetWork.htm"
+  },
+  {
+   "path": "pc/BasicWireless.htm"
+  },
+  {
+   "path": "pc/BridgeIpv6.htm"
+  },
+  {
+   "path": "pc/Content.htm"
+  },
+  {
+   "path": "pc/DdnsCfg.htm"
+  },
+  {
+   "path": "pc/DHCPServer.htm"
+  },
+  {
+   "path": "pc/DMZCfg.htm"
+  },
+  {
+   "path": "pc/DualWanBasicNetWork.htm"
+  },
+  {
+   "path": "pc/DualWanPort.htm"
+  },
+  {
+   "path": "pc/DynamicIp.htm"
+  },
+  {
+   "path": "pc/DynamicIpv6.htm"
+  },
+  {
+   "path": "pc/GameCfg.htm"
+  },
+  {
+   "path": "pc/GameCfgEnd.htm"
+  },
+  {
+   "path": "pc/GamePort.htm"
+  },
+  {
+   "path": "pc/Help.htm"
+  },
+  {
+   "path": "pc/Home.htm"
+  },
+  {
+   "path": "pc/IPMACBind.htm"
+  },
+  {
+   "path": "pc/IPTVPort.htm"
+  },
+  {
+   "path": "pc/IptvPortCfgEnd.htm"
+  },
+  {
+   "path": "pc/IptvPortCfgFirst.htm"
+  },
+  {
+   "path": "pc/IptvPortCfgSecond.htm"
+  },
+  {
+   "path": "pc/IptvPortCfgThird.htm"
+  },
+  {
+   "path": "pc/IptvSingleWan.htm"
+  },
+  {
+   "path": "pc/LanCfg.htm"
+  },
+  {
+   "path": "pc/LightNButton.htm"
+  },
+  {
+   "path": "pc/MacClone.htm"
+  },
+  {
+   "path": "pc/ManageSettingUp.htm"
+  },
+  {
+   "path": "pc/ParentControl.htm"
+  },
+  {
+   "path": "pc/PhoneEndWeb.htm"
+  },
+  {
+   "path": "pc/PhoneNetworkWeb.htm"
+  },
+  {
+   "path": "pc/PhoneWirelessAx.htm"
+  },
+  {
+   "path": "pc/PhoneWirelessWeb.htm"
+  },
+  {
+   "path": "pc/PhoneWirelessWebBS.htm"
+  },
+  {
+   "path": "pc/PhoneWizardWeb.htm"
+  },
+  {
+   "path": "pc/PhoneWizardWirelessAx.htm"
+  },
+  {
+   "path": "pc/PortLag.htm"
+  },
+  {
+   "path": "pc/PortOverview.htm"
+  },
+  {
+   "path": "pc/PPPoE.htm"
+  },
+  {
+   "path": "pc/PPPoEIpv6.htm"
+  },
+  {
+   "path": "pc/RebootTimer.htm"
+  },
+  {
+   "path": "pc/RouteTable.htm"
+  },
+  {
+   "path": "pc/StaticIp.htm"
+  },
+  {
+   "path": "pc/StaticIpv6.htm"
+  },
+  {
+   "path": "pc/SysBakNRestore.htm"
+  },
+  {
+   "path": "pc/SysResetNReboot.htm"
+  },
+  {
+   "path": "pc/SystemLog.htm"
+  },
+  {
+   "path": "pc/SysUpgrade.htm"
+  },
+  {
+   "path": "pc/UpnpCfg.htm"
+  },
+  {
+   "path": "pc/VirtualServerCfg.htm"
+  },
+  {
+   "path": "pc/WanIpv6Loader.htm"
+  },
+  {
+   "path": "pc/WanLoader.htm"
+  },
+  {
+   "path": "pc/WirelessRepeater.htm"
+  },
+  {
+   "path": "pc/Wizard.htm"
+  },
+  {
+   "path": "pc/WizardDynamicIp.htm"
+  },
+  {
+   "path": "pc/WizardEnd.htm"
+  },
+  {
+   "path": "pc/WizardPPPoE.htm"
+  },
+  {
+   "path": "pc/WizardStaticIp.htm"
+  },
+  {
+   "path": "pc/WizardWiredWifiCfg.htm"
+  },
+  {
+   "path": "pc/WizardWireless.htm"
+  },
+  {
+   "path": "pc/WizardWirelessAx.htm"
+  },
+  {
+   "path": "pc/WizardWirelessCfg.htm"
+  },
+  {
+   "path": "pc/WizardWirelessWifiCfg.htm"
+  },
+  {
+   "path": "pc/wlanACCfg.htm"
+  },
+  {
+   "path": "pc/WlanGuestNetWorkCfg.htm"
+  },
+  {
+   "path": "pc/WlanNetwork.htm"
+  },
+  {
+   "path": "pc/WlanSwitch.htm"
+  },
+  {
+   "path": "pc/WlanWDSCfg.htm"
+  },
+  {
+   "path": "plugins/ddns/web/DdnsCfg.htm"
+  },
+  {
+   "path": "plugins/dmz/web/DMZCfg.htm"
+  },
+  {
+   "path": "plugins/guestNet/web/WlanGuestNetWorkCfg.htm"
+  },
+  {
+   "path": "plugins/ipMacBind/web/IPMACBind.htm"
+  },
+  {
+   "path": "plugins/lanManage/web/ManageSettingUp.htm"
+  },
+  {
+   "path": "plugins/rebootTimer/web/RebootTimer.htm"
+  },
+  {
+   "path": "plugins/virtSrv/web/VirtualServerCfg.htm"
+  },
+  {
+   "path": "plugins/wds/web/WlanWDSCfg.htm"
+  },
+  {
+   "path": "plugins/wlanAC/web/wlanACCfg.htm"
+  },
+  {
+   "path": "plugins/wlanTimer/web/WlanSwitch.htm"
+  }
+ ],
+ "endpoints": [
+  {
+   "kind": "http",
+   "name": "ds:access_ctrl_info.domain",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:access_ctrl_info.host_rule",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:access_ctrl_info.obj_rule",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:access_ctrl_info.plan_rule",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:app_info.app",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:app_info.app_info",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:app_info.depends",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:app_info.init",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.bind",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/Basic.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.bind_tip",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/Basic.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.cloudAccountStat",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.cloud_reply",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.device_legality",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.device_status",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/Basic.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.download_fw",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.info",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.modify_account_pwd",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.new_firmware",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/Basic.htm",
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.register",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.reset_password",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:cloud_config.upgrade_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/Home.htm",
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_elink.status",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_led.config",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/LightNButton.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_multi_ssid.wifi-web",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_multi_ssid.wlan_multi_ssid_2g_1",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_multi_ssid.wlan_multi_ssid_2g_2",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_multi_ssid.wlan_multi_ssid_5g_1",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_multi_ssid.wlan_multi_ssid_5g_2",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_multi_ssid.wlan_multi_ssid_5g_3",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_network.bridge_status",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/Home.htm",
+    "pc/WlanWDSCfg.htm",
+    "plugins/wds/web/WlanWDSCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_network.mac_filter_black_entry",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/BasicEptManagement.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_network.mac_filter_config",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/BasicEptManagement.htm",
+    "pc/wlanACCfg.htm",
+    "plugins/wlanAC/web/wlanACCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_network.mac_filter_white_block_list",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/BasicEptManagement.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_network.mac_filter_white_entry",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/BasicEptManagement.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_wireless.wifi_switch",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:custom_wireless.wps_config",
+   "access": "both",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/WlanNetwork.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:ddns.ddns",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:ddns.ddns_status",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/DdnsCfg.htm",
+    "plugins/ddns/web/DdnsCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:ddns.phddns",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/DdnsCfg.htm",
+    "plugins/ddns/web/DdnsCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:device_info.info",
+   "access": "both",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "pc/Basic.htm",
+    "pc/PhoneNetworkWeb.htm",
+    "pc/SysBakNRestore.htm",
+    "pc/SysResetNReboot.htm",
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:dhcpd.dhcp_clients",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "pc/DHCPServer.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:dhcpd.udhcpd",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/DHCPServer.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:elink.elink",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:elink.status",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.Forward",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.Input",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.access_config",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.access_rule",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.dmz",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/DMZCfg.htm",
+    "plugins/dmz/web/DMZCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.domain",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.lan_manage",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/ManageSettingUp.htm",
+    "plugins/lanManage/web/ManageSettingUp.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.parent_config",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/ParentControl.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.parent_control_rule",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/ParentControl.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.parent_mac",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/ParentControl.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.redirect",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/VirtualServerCfg.htm",
+    "plugins/virtSrv/web/VirtualServerCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.rule",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.src_mac",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:firewall.wan_manage",
+   "access": "unknown",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:function.module_spec",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:function.new_module_spec",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/WanLoader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:guest_network.dynamic_encrypt_2g",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:guest_network.guest",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:guest_network.guest_2g",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/BasicEptManagement.htm",
+    "pc/BasicWireless.htm",
+    "pc/WlanGuestNetWorkCfg.htm",
+    "plugins/guestNet/web/WlanGuestNetWorkCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:guest_network.guest_5g",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/BasicEptManagement.htm",
+    "pc/BasicWireless.htm",
+    "pc/WlanGuestNetWorkCfg.htm",
+    "plugins/guestNet/web/WlanGuestNetWorkCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:guest_network.guest_left_2g",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/WlanGuestNetWorkCfg.htm",
+    "plugins/guestNet/web/WlanGuestNetWorkCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:guest_network.guest_left_5g",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/WlanGuestNetWorkCfg.htm",
+    "plugins/guestNet/web/WlanGuestNetWorkCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:guest_network.guest_rule_2g",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/WlanGuestNetWorkCfg.htm",
+    "plugins/guestNet/web/WlanGuestNetWorkCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:guest_network.guest_rule_5g",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/WlanGuestNetWorkCfg.htm",
+    "plugins/guestNet/web/WlanGuestNetWorkCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:hnat.main",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/AccessCtrl.htm",
+    "pc/BasicEptManagement.htm",
+    "pc/ParentControl.htm",
+    "pc/WlanGuestNetWorkCfg.htm",
+    "plugins/guestNet/web/WlanGuestNetWorkCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.blocked_host",
+   "access": "unknown",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.cap_host_num",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "pc/BasicEptManagement.htm",
+    "pc/Home.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.device",
+   "access": "unknown",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.forbid_domain",
+   "access": "unknown",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.host_info",
+   "access": "both",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "pc/AccessCtrl.htm",
+    "pc/BasicEptManagement.htm",
+    "pc/Content.htm",
+    "pc/ParentControl.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.limit_time",
+   "access": "unknown",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.online_host",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "pc/BasicEptManagement.htm",
+    "pc/Home.htm",
+    "pc/WizardWiredWifiCfg.htm",
+    "pc/WizardWireless.htm",
+    "pc/WizardWirelessWifiCfg.htm",
+    "pc/wlanACCfg.htm",
+    "plugins/wlanAC/web/wlanACCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.set_block_flag",
+   "access": "unknown",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.set_flux_limit",
+   "access": "unknown",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.set_host_info",
+   "access": "write",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "pc/AccessCtrl.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:hosts_info.set_name",
+   "access": "unknown",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hyfi.connected_ext",
+   "access": "read",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": [
+    "pc/BasicEptManagement.htm",
+    "pc/Home.htm",
+    "pc/IptvPortCfgEnd.htm",
+    "pc/SysResetNReboot.htm",
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:hyfi.connected_ext_rate",
+   "access": "unknown",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hyfi.connected_plc_host",
+   "access": "unknown",
+   "categories": [
+    "topology",
+    "devices"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hyfi.plc",
+   "access": "unknown",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hyfi.scan_ext_status",
+   "access": "unknown",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hyfi.scanned_ext",
+   "access": "unknown",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:hyfi.start_get_ext_fw_ver_status",
+   "access": "both",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": [
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:hyfi.upgrade_ext_status",
+   "access": "unknown",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:ip_mac_bind.sys_arp",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "pc/IPMACBind.htm",
+    "plugins/ipMacBind/web/IPMACBind.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:ip_mac_bind.user_bind",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/IPMACBind.htm",
+    "plugins/ipMacBind/web/IPMACBind.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:iptv_manage.iptv_entry",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/IptvPortCfgEnd.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:led.config",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/LightNButton.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:led_time_switch.clock_success",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:led_time_switch.general",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:led_time_switch.led_time_switch",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:media_server.ms_dir",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:media_server.sys",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:media_server.user",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:mesh.config",
+   "access": "both",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": [
+    "pc/LightNButton.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.bridge_status",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.iface_mac",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/Content.htm",
+    "pc/Help.htm",
+    "pc/MacClone.htm",
+    "pc/ManageSettingUp.htm",
+    "plugins/lanManage/web/ManageSettingUp.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.interface",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.ipv6_switch_status",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "pc/WanIpv6Loader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.ipv6_switch_status_2",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "pc/WanIpv6Loader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.lan",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/BasicNetWork.htm",
+    "pc/DHCPServer.htm",
+    "pc/DualWanBasicNetWork.htm",
+    "pc/Home.htm",
+    "pc/LanCfg.htm",
+    "pc/PhoneNetworkWeb.htm",
+    "pc/SysBakNRestore.htm",
+    "pc/SysResetNReboot.htm",
+    "pc/WanLoader.htm",
+    "pc/Wizard.htm",
+    "pc/WizardStaticIp.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.sys_route",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/RouteTable.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.user_route",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/RouteTable.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.wan",
+   "access": "unknown",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.wan_proto",
+   "access": "unknown",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.wan_status",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/PPPoEIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.wan_status_2",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/PPPoEIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.wanv6",
+   "access": "unknown",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.wanv6_status",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/BridgeIpv6.htm",
+    "pc/DynamicIpv6.htm",
+    "pc/PPPoEIpv6.htm",
+    "pc/StaticIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:network.wanv6_status_2",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/DynamicIpv6.htm",
+    "pc/PPPoEIpv6.htm",
+    "pc/StaticIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:port_manage.dev_info",
+   "access": "both",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "pc/DualWanPort.htm",
+    "pc/GameCfg.htm",
+    "pc/GameCfgEnd.htm",
+    "pc/GamePort.htm",
+    "pc/IptvPortCfgEnd.htm",
+    "pc/IptvPortCfgFirst.htm",
+    "pc/IptvPortCfgSecond.htm",
+    "pc/IptvPortCfgThird.htm",
+    "pc/IptvSingleWan.htm",
+    "pc/PortLag.htm",
+    "pc/PortOverview.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:port_manage.game",
+   "access": "both",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "pc/GameCfg.htm",
+    "pc/GameCfgEnd.htm",
+    "pc/GamePort.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:port_manage.iptv",
+   "access": "both",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "pc/DualWanPort.htm",
+    "pc/IptvPortCfgEnd.htm",
+    "pc/IptvSingleWan.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:port_manage.lag",
+   "access": "both",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "pc/PortLag.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:port_manage.mwan",
+   "access": "read",
+   "categories": [
+    "ports",
+    "wan"
+   ],
+   "usedBy": [
+    "pc/DualWanPort.htm",
+    "pc/IPTVPort.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.bridge",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.bridgev6",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.dhcp",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/BasicEptManagement.htm",
+    "pc/DynamicIp.htm",
+    "pc/Home.htm",
+    "pc/PhoneNetworkWeb.htm",
+    "pc/PhoneWizardWeb.htm",
+    "pc/SysResetNReboot.htm",
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.dhcp_2",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/DynamicIp.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.dhcpcv6",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/DynamicIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.dhcpcv6_2",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/DynamicIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.dhcpsv6",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/WanIpv6Loader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.interface",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.ipv6_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/WanIpv6Loader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.ipv6_info_2",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/WanIpv6Loader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.lanv6",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/WanIpv6Loader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.pppoe",
+   "access": "both",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/BasicNetWork.htm",
+    "pc/DualWanBasicNetWork.htm",
+    "pc/PPPoE.htm",
+    "pc/PhoneNetworkWeb.htm",
+    "pc/PhoneWizardWeb.htm",
+    "pc/WizardPPPoE.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.pppoe_2",
+   "access": "write",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/DualWanBasicNetWork.htm",
+    "pc/PPPoE.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.pppoev6",
+   "access": "write",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/PPPoEIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.pppoev6_2",
+   "access": "write",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/PPPoEIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.proto",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.static",
+   "access": "both",
+   "categories": [],
+   "usedBy": [
+    "pc/BasicNetWork.htm",
+    "pc/DualWanBasicNetWork.htm",
+    "pc/PhoneNetworkWeb.htm",
+    "pc/PhoneWizardWeb.htm",
+    "pc/StaticIp.htm",
+    "pc/WizardStaticIp.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.static_2",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/DualWanBasicNetWork.htm",
+    "pc/StaticIp.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.staticv6",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/StaticIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.staticv6_2",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/StaticIpv6.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.wan",
+   "access": "both",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/BasicNetWork.htm",
+    "pc/DualWanBasicNetWork.htm",
+    "pc/DynamicIp.htm",
+    "pc/Help.htm",
+    "pc/MacClone.htm",
+    "pc/PPPoE.htm",
+    "pc/PhoneNetworkWeb.htm",
+    "pc/PhoneWizardWeb.htm",
+    "pc/StaticIp.htm",
+    "pc/WanLoader.htm",
+    "pc/WizardDynamicIp.htm",
+    "pc/WizardPPPoE.htm",
+    "pc/WizardStaticIp.htm",
+    "pc/WizardWireless.htm",
+    "pc/WizardWirelessWifiCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.wan_2",
+   "access": "both",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/DualWanBasicNetWork.htm",
+    "pc/DynamicIp.htm",
+    "pc/PPPoE.htm",
+    "pc/StaticIp.htm",
+    "pc/WanLoader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:protocol.wanv6_2",
+   "access": "both",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "pc/DynamicIpv6.htm",
+    "pc/PPPoEIpv6.htm",
+    "pc/StaticIpv6.htm",
+    "pc/WanIpv6Loader.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:reboot_timer.clock_success",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/RebootTimer.htm",
+    "plugins/rebootTimer/web/RebootTimer.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:reboot_timer.reboot_timer_rule",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/RebootTimer.htm",
+    "plugins/rebootTimer/web/RebootTimer.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:reboot_timer.reboot_timer_status",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/RebootTimer.htm",
+    "plugins/rebootTimer/web/RebootTimer.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:system.clock_status",
+   "access": "unknown",
+   "categories": [
+    "system"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:system.exc_log",
+   "access": "unknown",
+   "categories": [
+    "system"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:system.sys",
+   "access": "both",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "pc/Content.htm",
+    "pc/PhoneWizardWeb.htm",
+    "pc/Wizard.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:system.sys_log",
+   "access": "unknown",
+   "categories": [
+    "system"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:system.sys_mode",
+   "access": "read",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "pc/BasicNetWork.htm",
+    "pc/DualWanBasicNetWork.htm",
+    "pc/Home.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:system.system",
+   "access": "unknown",
+   "categories": [
+    "system"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:time_switch.clock_success",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/WlanSwitch.htm",
+    "plugins/wlanTimer/web/WlanSwitch.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:time_switch.general",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/WlanSwitch.htm",
+    "plugins/wlanTimer/web/WlanSwitch.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:time_switch.time_switch",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "pc/WlanSwitch.htm",
+    "plugins/wlanTimer/web/WlanSwitch.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:uhttpd.listen_http",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:uhttpd.listen_http_lan",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:uhttpd.main",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:uhttpd.uhttpd",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:upnpd.config",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/UpnpCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:upnpd.upnp_lease",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "pc/UpnpCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:upnpd.upnpd",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wan_port_detect.config",
+   "access": "both",
+   "categories": [
+    "wan",
+    "ports"
+   ],
+   "usedBy": [
+    "pc/DynamicIp.htm",
+    "pc/Home.htm",
+    "pc/PPPoE.htm",
+    "pc/StaticIp.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.ath0",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.ath1",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.freq0",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.freq1",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wdscli0",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wdscli1",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wifi-device",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wifi-freq",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wifi-iface",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wifi0",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wifi1",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wifi_switch",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/BasicWireless.htm",
+    "pc/WlanGuestNetWorkCfg.htm",
+    "pc/WlanNetwork.htm",
+    "pc/WlanWDSCfg.htm",
+    "plugins/guestNet/web/WlanGuestNetWorkCfg.htm",
+    "plugins/wds/web/WlanWDSCfg.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_bs",
+   "access": "both",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/BasicWireless.htm",
+    "pc/PhoneEndWeb.htm",
+    "pc/PhoneWirelessWeb.htm",
+    "pc/PhoneWirelessWebBS.htm",
+    "pc/WirelessRepeater.htm",
+    "pc/WizardEnd.htm",
+    "pc/WizardWiredWifiCfg.htm",
+    "pc/WizardWireless.htm",
+    "pc/WizardWirelessAx.htm",
+    "pc/WizardWirelessCfg.htm",
+    "pc/WizardWirelessWifiCfg.htm",
+    "pc/WlanNetwork.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_host_2g",
+   "access": "both",
+   "categories": [
+    "wifi",
+    "devices"
+   ],
+   "usedBy": [
+    "pc/BasicWireless.htm",
+    "pc/PhoneEndWeb.htm",
+    "pc/PhoneWirelessAx.htm",
+    "pc/PhoneWirelessWeb.htm",
+    "pc/PhoneWizardWirelessAx.htm",
+    "pc/WizardEnd.htm",
+    "pc/WizardWiredWifiCfg.htm",
+    "pc/WizardWireless.htm",
+    "pc/WizardWirelessAx.htm",
+    "pc/WizardWirelessWifiCfg.htm",
+    "pc/WlanNetwork.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_host_5g",
+   "access": "both",
+   "categories": [
+    "wifi",
+    "devices"
+   ],
+   "usedBy": [
+    "pc/BasicWireless.htm",
+    "pc/PhoneEndWeb.htm",
+    "pc/PhoneWirelessAx.htm",
+    "pc/PhoneWirelessWeb.htm",
+    "pc/PhoneWizardWirelessAx.htm",
+    "pc/WizardEnd.htm",
+    "pc/WizardWiredWifiCfg.htm",
+    "pc/WizardWireless.htm",
+    "pc/WizardWirelessAx.htm",
+    "pc/WizardWirelessWifiCfg.htm",
+    "pc/WlanNetwork.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_host_5g_1",
+   "access": "both",
+   "categories": [
+    "wifi",
+    "devices"
+   ],
+   "usedBy": [
+    "pc/BasicWireless.htm",
+    "pc/WizardEnd.htm",
+    "pc/WizardWiredWifiCfg.htm",
+    "pc/WizardWireless.htm",
+    "pc/WizardWirelessAx.htm",
+    "pc/WizardWirelessWifiCfg.htm",
+    "pc/WlanNetwork.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_host_5g_4",
+   "access": "both",
+   "categories": [
+    "wifi",
+    "devices"
+   ],
+   "usedBy": [
+    "pc/BasicWireless.htm",
+    "pc/WizardEnd.htm",
+    "pc/WizardWiredWifiCfg.htm",
+    "pc/WizardWireless.htm",
+    "pc/WizardWirelessAx.htm",
+    "pc/WizardWirelessWifiCfg.htm",
+    "pc/WlanNetwork.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_scan_2g",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_scan_2g_status",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_scan_5g",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_wds_2g",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/Home.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_wds_2g_dhcps",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_wds_2g_lanip",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_wds_2g_status",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_wds_5g",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/Home.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_wds_5g_1",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/Home.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_wds_5g_4",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "pc/Home.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:wireless.wlan_wds_5g_status",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:wlan_access.block_list",
+   "access": "unknown",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do app_info.install_app",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do app_info.uninstall_app",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.bind",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.cancel_reg",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.check_fw_version",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.check_reg_verify_code",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.check_reset_pwd_verify_code",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.fw_download",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.get_account_stat",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.get_reg_verify_code",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.get_reset_pwd_verify_code",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.login",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.modify_account_pwd",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.reconnect",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.register",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.resend_register_email",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.reset_account_pwd",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.reset_password",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do cloud_config.unbind",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do custom_wireless.wps_generate_pin",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/WlanNetwork.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do custom_wireless.wps_link",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/WlanNetwork.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.add_ext",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.get_led_status",
+   "access": "read",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": [
+    "pc/LightNButton.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.kick_ext",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/Home.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.local_upgrade_ext",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.plc_diagnose",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.reboot_ext",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/Home.htm",
+    "pc/SysResetNReboot.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.reboot_ext_wlan",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.reset_ext",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/Home.htm",
+    "pc/SysResetNReboot.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.scan_ext",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.set_ext_info",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/Home.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.set_led_status",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/LightNButton.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.set_plc_host_info",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.start_get_ext_fw_ver",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.stop_scan_ext",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do hyfi.upgrade_ext",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do system.download_conf",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/SysBakNRestore.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do system.download_logs",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/SystemLog.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do system.firmware_upgrade",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/SysUpgrade.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do system.syslog_clean",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do system.upload_conf",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "pc/SysBakNRestore.htm"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "ds:do wireless.scanStart",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "ds:do wireless.wdsStart",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  }
+ ],
+ "coverage": {
+  "devices": [
+   "ds:dhcpd.dhcp_clients",
+   "ds:hosts_info.cap_host_num",
+   "ds:hosts_info.host_info",
+   "ds:hosts_info.online_host",
+   "ds:ip_mac_bind.sys_arp",
+   "ds:wireless.wlan_host_2g",
+   "ds:wireless.wlan_host_5g",
+   "ds:wireless.wlan_host_5g_1",
+   "ds:wireless.wlan_host_5g_4"
+  ],
+  "wan": [
+   "ds:network.wan_status",
+   "ds:network.wan_status_2",
+   "ds:network.wanv6_status",
+   "ds:network.wanv6_status_2",
+   "ds:port_manage.mwan",
+   "ds:protocol.pppoe",
+   "ds:protocol.wan",
+   "ds:protocol.wan_2",
+   "ds:protocol.wanv6_2",
+   "ds:wan_port_detect.config"
+  ],
+  "wifi": [
+   "ds:custom_wireless.wps_config",
+   "ds:guest_network.guest_2g",
+   "ds:guest_network.guest_5g",
+   "ds:wireless.wlan_bs",
+   "ds:wireless.wlan_host_2g",
+   "ds:wireless.wlan_host_5g",
+   "ds:wireless.wlan_host_5g_1",
+   "ds:wireless.wlan_host_5g_4",
+   "ds:wireless.wlan_wds_2g",
+   "ds:wireless.wlan_wds_5g",
+   "ds:wireless.wlan_wds_5g_1",
+   "ds:wireless.wlan_wds_5g_4"
+  ],
+  "ports": [
+   "ds:network.ipv6_switch_status",
+   "ds:network.ipv6_switch_status_2",
+   "ds:port_manage.dev_info",
+   "ds:port_manage.game",
+   "ds:port_manage.iptv",
+   "ds:port_manage.lag",
+   "ds:port_manage.mwan",
+   "ds:wan_port_detect.config"
+  ],
+  "topology": [
+   "ds:hyfi.connected_ext",
+   "ds:hyfi.start_get_ext_fw_ver_status",
+   "ds:mesh.config",
+   "ds:do hyfi.get_led_status"
+  ],
+  "system": [
+   "ds:device_info.info",
+   "ds:system.sys",
+   "ds:system.sys_mode"
+  ]
+ }
+}
