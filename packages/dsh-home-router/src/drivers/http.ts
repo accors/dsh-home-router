@@ -1,4 +1,4 @@
-/** Small HTTP helpers shared by the JSON-speaking drivers (TP-Link, Xiaomi). */
+/** Small HTTP helpers shared by the JSON-speaking drivers (TP-Link, Xiaomi, Huawei). */
 import * as http from 'node:http'
 import * as https from 'node:https'
 import { RouterError } from '../errors.ts'
@@ -7,6 +7,8 @@ import type { DriverOptions, Json } from '../types.ts'
 export interface HttpResponse {
   status: number
   body: string
+  /** Set-Cookie headers, for drivers whose session is a cookie. */
+  cookies: string[]
 }
 
 export function request(
@@ -15,8 +17,9 @@ export function request(
   url: URL,
   body?: { type: string; text: string },
   signal?: AbortSignal,
+  extraHeaders: Record<string, string> = {},
 ): Promise<HttpResponse> {
-  const headers: http.OutgoingHttpHeaders = {}
+  const headers: http.OutgoingHttpHeaders = { ...extraHeaders }
   if (body) {
     headers['content-type'] = body.type
     headers['content-length'] = Buffer.byteLength(body.text)
@@ -36,7 +39,7 @@ export function request(
       (res) => {
         const chunks: Buffer[] = []
         res.on('data', (c: Buffer) => chunks.push(c))
-        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8') }))
+        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8'), cookies: res.headers['set-cookie'] ?? [] }))
         res.on('error', reject)
       },
     )
