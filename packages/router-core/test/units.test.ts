@@ -74,6 +74,24 @@ test('devices: unified shape, offline filter, band inference, numeric fields', (
   assert.equal(zte.findDevice(page, 'CC:DD:EE:00:00:02')?.Active, '0')
 })
 
+test('devices behind a Mesh child node take their band from DirectBand; Mesh nodes are not devices', () => {
+  const row = (mac: string, extra: Record<string, string>) => ({ MACAddress: mac, Active: '1', Interface: 'eth1', Band: '', Rssi: '0', InterfaceType: '1', ...extra })
+  const page = {
+    OBJ_LAN_INFO_ID: [
+      row('00:00:00:00:00:01', { DevMeshType: '3', DirectBand: '1', DirectRssi: '-75' }),
+      row('00:00:00:00:00:02', { DevMeshType: '3', DirectBand: '2', DirectRssi: '-49' }),
+      row('00:00:00:00:00:03', { DevMeshType: '3', DirectBand: '0', DirectRssi: '0' }),
+      row('00:00:00:00:00:04', { DevMeshType: '0', DirectBand: '0' }),
+      row('00:00:00:00:00:05', { DevMeshType: '2' }),
+      row('00:00:00:00:00:06', { DevMeshType: '0', InterfaceType: '3', Interface: 'wlan0', Band: '2.4G' }),
+      row('00:00:00:00:00:07', { DevMeshType: '3', DirectBand: '2', MLOEnable: '1' }),
+    ],
+  }
+  assert.deepEqual(zte.devices(page, false).map((d) => [d.mac.slice(-1), d.band, d.rssi]), [
+    ['1', '2.4G', -75], ['2', '5G', -49], ['3', 'wired', undefined], ['4', 'wired', undefined], ['6', '2.4G', undefined], ['7', 'MLO', undefined],
+  ])
+})
+
 test('wan: dns list merges override and plain servers, prefix gets its length', () => {
   const p = {
     OBJ_ETHWANCPPP_ID: [{ ConnStatus: 'Connected', TransType: 'PPPoE', DNS1: '1.1.1.1', DNS2: '0.0.0.0', OverridedDNS1: '1.1.1.1', Pd: '2001:db8::', PdLen: '60', MTU: '1492' }],

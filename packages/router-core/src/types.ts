@@ -39,7 +39,7 @@ export type Device = {
   online: boolean
   vendor?: string
   type?: string
-  /** "2.4G", "5G", "6G" or "wired". */
+  /** "2.4G", "5G", "6G", "MLO" (several bands at once) or "wired". */
   band?: string
   rssi?: number
   /** Name and MAC of the mesh node or AP the device is attached to. */

@@ -67,6 +67,24 @@ const IFACE_BAND: Record<string, string> = {
 }
 export const bandOf = (iface: string) => IFACE_BAND[iface.toLowerCase()] ?? (/^(eth|lan)/i.test(iface) ? 'wired' : undefined)
 
+/**
+ * The router web UI's own rule. A device behind a Mesh child node (DevMeshType 3) reports the main router's
+ * port towards that node as its Interface, so its real link is DirectBand (1 = 2.4G, 2 = 5G, else wired).
+ * Models without these fields fall back to Band and the interface name.
+ */
+function linkOf(r: Row): { band?: string; rssi?: number } {
+  if (r.MLOEnable === '1') return { band: 'MLO', rssi: int(r.Rssi) || undefined }
+  if (r.DevMeshType === '3') {
+    const band = r.DirectBand === '1' ? '2.4G' : r.DirectBand === '2' ? '5G' : 'wired'
+    return { band, rssi: band === 'wired' ? undefined : int(r.DirectRssi) || undefined }
+  }
+  if (r.InterfaceType === '1') return { band: 'wired' }
+  return { band: str(r.Band) ?? bandOf(String(r.Interface ?? '')), rssi: int(r.Rssi) || undefined }
+}
+
+/** DevMeshType 2 and 4 rows are the Mesh nodes themselves (see router_topology); the router UI leaves them out. */
+const isMeshNode = (r: Row) => r.DevMeshType === '2' || r.DevMeshType === '4'
+
 export function device(r: Row): Device {
   return clean({
     mac: normMac(String(r.MACAddress ?? '')),
@@ -76,8 +94,7 @@ export function device(r: Row): Device {
     online: r.Active === '1',
     vendor: str(r.DisplayedVendor),
     type: str(r.DisplayedType),
-    band: str(r.Band) ?? bandOf(String(r.Interface ?? '')),
-    rssi: int(r.Rssi) || undefined,
+    ...linkOf(r),
     ap: str(r.ParentDeviceName),
     ap_mac: str(r.ParentDeviceMac) && normMac(String(r.ParentDeviceMac)),
     // The web UI renders these speeds as Kbps and the byte counters as bytes.
@@ -91,7 +108,7 @@ export function device(r: Row): Device {
 }
 
 export function devices(p: Page, includeOffline: boolean): Device[] {
-  return rows(p, 'OBJ_LAN_INFO_ID').map(device).filter((d) => includeOffline || d.online)
+  return rows(p, 'OBJ_LAN_INFO_ID').filter((r) => !isMeshNode(r)).map(device).filter((d) => includeOffline || d.online)
 }
 
 export function findDevice(p: Page, mac: string): Row | undefined {
