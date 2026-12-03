@@ -34,6 +34,8 @@ const FINGERPRINTS: Record<string, Record<string, Page>> = {
   huawei: { '/html/index.html': [200, '<html><head><meta name="csrf_param" content="x"/><meta name="csrf_token" content="y"/></head></html>'] },
   tplink: { '/web-static/dynaform/class.js': [200, 'this.securityEncode = function(input1, input2, input3) {}'] },
   zte: { '/?_type=loginsceneData&_tag=login_token_json': [200, JSON.stringify({ logintoken: '123', _sessionToken: 'abc' })] },
+  // Both LuCI generations answer the login form with HTTP 403.
+  openwrt: { '/cgi-bin/luci/': [403, '<form method="post"><input name="luci_username"/><input type="password" name="luci_password"/></form>'] },
 }
 
 test('every driver declares its capabilities and a detector', () => {

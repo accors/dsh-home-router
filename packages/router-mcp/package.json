@@ -20,7 +20,8 @@
     "zte",
     "tp-link",
     "xiaomi",
-    "huawei"
+    "huawei",
+    "openwrt"
   ],
   "license": "MIT",
   "engines": {

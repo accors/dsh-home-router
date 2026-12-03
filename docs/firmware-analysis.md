@@ -24,6 +24,7 @@
 | 1 | `firmware-kit` 骨架和 OpenWrt（ubus/rpcd）分析器，用 OpenWrt 官方固件验证 | 已完成 |
 | 2a | TP-Link dynaform 分析器（`/stok=…/ds` JSON 接口：`uci.js` 定义模块和段，页面的 `$.query/$.modify/$.add/$.del/$.action` 决定读写），用 TL-XDR6010 V2.0 验证 | 已完成 |
 | 2b | 小米分析器：接口 `/api/<模块>/<方法>` 取自明文的 LuCI 模板和前端代码（控制器是混淆字节码，按规则不去解），读写按方法名判断；用 BE10000 Pro（RP04）1.1.7 验证 | 已完成 |
+| 2c | Lua LuCI 分析器：控制器里的 `entry(...)` 声明页面和数据地址，`call` 的处理函数里有改配置、执行命令就算写，只输出 JSON 算读，`post`/`form`/`cbi` 是写；字节码控制器列入 `opaque`，不当作没有接口；用 OpenWrt 18.06.9 验证 | 已完成 |
 | 3 | 后台前端分析接入 `firmware-kit`（复用采集扩展的静态目录代码），处理中兴这类 Lua 页面后台 | 计划中 |
 | 4 | 按固件目录写 TP-Link（`tplink`）和小米（`xiaomi`）驱动骨架，标为实验性：登录、只读 `raw`、核心查询；字段映射只用前端写明含义的字段，尚未在真机上验证 | 已完成 |
 | 5 | 先支持的品牌：TP-Link、小米 | — |
@@ -31,6 +32,17 @@
 ## 水星、迅捷
 
 TP-Link 旗下品牌。水星 X30G V2.0（Wi-Fi 6）的固件与 TP-Link 易展系列同一种格式和后台：同样的登录常量、`/stok=…/ds` 接口和错误码，只是域名为 melogin.cn，因此直接由 `tplink` 驱动覆盖。迅捷官网只提供 AC 时代的老机型固件，没有 Wi-Fi 6 机型；其中 FAC1900R 千兆版只有约 2 MB、不含 Linux 内核和文件系统，与 TP-Link 老机型一样不支持。两家官网的固件直链都拒绝非浏览器下载（403），水星的下载站从部分网络无法访问，需要维护者在浏览器中下载。
+
+## OpenWrt
+
+两代 LuCI 登录方式相同：表单 POST 到 `/cgi-bin/luci/`，得到 `sysauth`（新版叫 `sysauth_http`/`sysauth_https`）cookie，值就是 rpcd 会话号。
+
+- **19.07 及以后（JS 版 LuCI）**：另有 `/ubus` JSON-RPC 接口，同一个会话号可以直接用。数据来自 `luci-rpc.getHostHints`/`getDHCPLeases`、`network.interface.dump`、`luci-rpc.getNetworkDevices`、`system.board`/`info`、`luci.getBuiltinEthernetPorts`。
+- **18.06 及以前（Lua 版 LuCI）**：没有 `/ubus`，数据来自控制器的 JSON 地址：`admin/status/overview?status=1`（外网、运行时间）、`admin/network/dhcplease_status`（租约）、`admin/network/iface_status/<接口>`（接口和网口）；系统信息只在总览页 HTML 的表格里，按行标题（英文或中文）读取。15.05 一代的固件在路径里带 `;stok=<令牌>`，令牌在登录后的跳转地址里。
+- 驱动在登录前用 `/ubus` 是否存在决定走哪一条，只登录一次；登出用 LuCI 自己的 `admin/logout`（25.12 不允许会话对自己调用 ubus 的 `session.destroy`）。
+- `router_raw` 只放行目录里两代固件都标为只读的接口（`scripts/openwrt-read-apis.mjs` 生成），并且始终拒绝 `file.*`（能读任意文件，含密码哈希）、`session.*` 和名字像操作的接口（rpcd 的权限清单把 `rpc-sys.upgrade_start` 放在了读权限里）。
+
+没有真机时用官方 x86 镜像在本机虚拟机里验证（QEMU，局域网口转发到本机端口，外网口关闭对外访问，测试机自己的密码和假租约通过串口设置）。x86 镜像没有无线网卡，Wi-Fi 相关的字段因此没有验证，驱动暂不声明 Wi-Fi 能力。
 
 ## 华为
 

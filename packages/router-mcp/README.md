@@ -14,7 +14,7 @@ mkdir -p ~/.config/home-router
 cat > ~/.config/home-router/.env <<'EOF'
 ROUTER_URL=http://192.168.5.1
 ROUTER_PASSWORD=你的管理密码
-# ROUTER_DRIVER=zte         可选，默认 auto（自动识别）：zte、tplink、xiaomi、huawei
+# ROUTER_DRIVER=zte         可选，默认 auto（自动识别）：zte、tplink、xiaomi、huawei、openwrt
 # ROUTER_USERNAME=admin     可选，默认从路由器读取或用品牌默认账号
 # ROUTER_INSECURE=1         HTTPS 自签名证书时跳过校验
 EOF

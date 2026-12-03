@@ -5,7 +5,8 @@ import { request } from './http.ts'
 import { DRIVERS } from './index.ts'
 
 /** Most specific fingerprints first. */
-const ORDER = ['xiaomi', 'huawei', 'tplink', 'zte']
+// OpenWrt last: its LuCI login form is generic, and Xiaomi's LuCI is a separate driver.
+const ORDER = ['xiaomi', 'huawei', 'tplink', 'zte', 'openwrt']
 
 export async function detectDriver(
   options: Pick<DriverOptions, 'url' | 'insecure' | 'timeoutMs'>,

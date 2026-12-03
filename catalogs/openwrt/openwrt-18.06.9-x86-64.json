@@ -1,0 +1,615 @@
+{
+ "schemaVersion": 1,
+ "kind": "firmware-catalog",
+ "firmware": {
+  "vendor": "OpenWrt",
+  "version": "18.06.9",
+  "target": "x86/64",
+  "source": {
+   "url": "https://downloads.openwrt.org/releases/18.06.9/targets/x86/64/openwrt-18.06.9-x86-64-generic-rootfs.tar.gz",
+   "sha256": "c2390b5deee9bdd9d49a9764776acb685166664387c92bfd3e7c21f45712f768"
+  }
+ },
+ "stacks": [
+  "openwrt-ubus",
+  "luci-lua"
+ ],
+ "pages": [
+  {
+   "path": "admin",
+   "title": "Administration"
+  },
+  {
+   "path": "admin/filebrowser",
+   "view": "cbi/filebrowser"
+  },
+  {
+   "path": "admin/logout",
+   "title": "Logout"
+  },
+  {
+   "path": "admin/network",
+   "title": "Network"
+  },
+  {
+   "path": "admin/network/dhcp",
+   "title": "DHCP and DNS",
+   "view": "cbi:admin_network/dhcp"
+  },
+  {
+   "path": "admin/network/diagnostics",
+   "title": "Diagnostics",
+   "view": "admin_network/diagnostics"
+  },
+  {
+   "path": "admin/network/firewall",
+   "title": "Firewall",
+   "view": "admin"
+  },
+  {
+   "path": "admin/network/firewall/custom",
+   "title": "Custom Rules",
+   "view": "cbi:firewall/custom"
+  },
+  {
+   "path": "admin/network/firewall/forwards",
+   "title": "Port Forwards",
+   "view": "cbi:firewall/forwards+firewall/forward-details"
+  },
+  {
+   "path": "admin/network/firewall/rules",
+   "title": "Traffic Rules",
+   "view": "cbi:firewall/rules+firewall/rule-details"
+  },
+  {
+   "path": "admin/network/firewall/zones",
+   "title": "General Settings",
+   "view": "cbi:firewall/zones+firewall/zone-details"
+  },
+  {
+   "path": "admin/network/hosts",
+   "title": "Hostnames",
+   "view": "cbi:admin_network/hosts"
+  },
+  {
+   "path": "admin/network/iface_add",
+   "view": "cbi:admin_network/iface_add"
+  },
+  {
+   "path": "admin/network/network",
+   "title": "Interfaces",
+   "view": "cbi:admin_network/network+admin_network/ifaces"
+  },
+  {
+   "path": "admin/network/routes",
+   "title": "Static Routes",
+   "view": "cbi:admin_network/routes"
+  },
+  {
+   "path": "admin/network/vlan",
+   "title": "Switch",
+   "view": "cbi:admin_network/vlan"
+  },
+  {
+   "path": "admin/network/wireless",
+   "title": "Wireless",
+   "view": "cbi:admin_network/wifi_overview+admin_network/wifi"
+  },
+  {
+   "path": "admin/services",
+   "title": "Services"
+  },
+  {
+   "path": "admin/status",
+   "title": "Status",
+   "view": "admin"
+  },
+  {
+   "path": "admin/status/dmesg",
+   "title": "Kernel Log"
+  },
+  {
+   "path": "admin/status/iptables",
+   "title": "Firewall",
+   "view": "admin_status/iptables"
+  },
+  {
+   "path": "admin/status/overview",
+   "title": "Overview",
+   "view": "admin_status/index"
+  },
+  {
+   "path": "admin/status/processes",
+   "title": "Processes",
+   "view": "cbi:admin_status/processes"
+  },
+  {
+   "path": "admin/status/realtime",
+   "title": "Realtime Graphs",
+   "view": "admin"
+  },
+  {
+   "path": "admin/status/realtime/bandwidth",
+   "title": "Traffic",
+   "view": "admin_status/bandwidth"
+  },
+  {
+   "path": "admin/status/realtime/connections",
+   "title": "Connections",
+   "view": "admin_status/connections"
+  },
+  {
+   "path": "admin/status/realtime/load",
+   "title": "Load",
+   "view": "admin_status/load"
+  },
+  {
+   "path": "admin/status/realtime/wireless",
+   "title": "Wireless",
+   "view": "admin_status/wireless"
+  },
+  {
+   "path": "admin/status/routes",
+   "title": "Routes",
+   "view": "admin_status/routes"
+  },
+  {
+   "path": "admin/status/syslog",
+   "title": "System Log"
+  },
+  {
+   "path": "admin/system",
+   "title": "System",
+   "view": "admin"
+  },
+  {
+   "path": "admin/system/admin",
+   "title": "Administration",
+   "view": "cbi:admin_system/admin"
+  },
+  {
+   "path": "admin/system/crontab",
+   "title": "Scheduled Tasks",
+   "view": "cbi:admin_system/crontab"
+  },
+  {
+   "path": "admin/system/flashops",
+   "title": "Backup / Flash Firmware"
+  },
+  {
+   "path": "admin/system/fstab",
+   "title": "Mount Points",
+   "view": "cbi:admin_system/fstab"
+  },
+  {
+   "path": "admin/system/leds",
+   "title": "<abbr title=\\",
+   "view": "cbi:admin_system/leds"
+  },
+  {
+   "path": "admin/system/packages",
+   "title": "Software",
+   "view": "1"
+  },
+  {
+   "path": "admin/system/reboot",
+   "title": "Reboot",
+   "view": "admin_system/reboot"
+  },
+  {
+   "path": "admin/system/startup",
+   "title": "Startup",
+   "view": "cbi:admin_system/startup"
+  },
+  {
+   "path": "admin/system/system",
+   "title": "System",
+   "view": "cbi:admin_system/system"
+  },
+  {
+   "path": "admin/uci/changes",
+   "title": "Changes",
+   "view": "action_changes"
+  },
+  {
+   "path": "admin/uci/revert",
+   "title": "Revert",
+   "view": "action_revert"
+  }
+ ],
+ "endpoints": [
+  {
+   "kind": "ubus",
+   "name": "session.access",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "session.login",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/logout",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/dhcplease_status",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "admin/network/dhcp"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/diag_nslookup",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/diag_ping",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/diag_ping6",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/diag_traceroute",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/diag_traceroute6",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/iface_reconnect",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/network"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/iface_status",
+   "access": "read",
+   "categories": [
+    "wan",
+    "ports"
+   ],
+   "usedBy": [
+    "admin/network/network"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/switch_status",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "admin/network/vlan"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/wireless_add",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/wireless_assoclist",
+   "access": "read",
+   "categories": [
+    "devices",
+    "wifi"
+   ],
+   "usedBy": [
+    "admin/status/overview"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/wireless_join",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/wireless_reconnect",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/wireless"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/wireless_scan_results",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/wireless_scan_trigger",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/network/wireless_status",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "admin/network/wireless"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/dmesg",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/iptables_action",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/status/iptables"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/nameinfo",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/realtime/connections"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/overview?status=1",
+   "access": "read",
+   "categories": [
+    "devices",
+    "wan",
+    "wifi",
+    "system"
+   ],
+   "usedBy": [
+    "admin/status/overview"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/realtime/bandwidth_status",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "admin/status/realtime/bandwidth"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/realtime/connections_status",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/realtime/connections"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/realtime/load_status",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "admin/status/realtime/load"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/realtime/wireless_status",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "admin/status/realtime/wireless"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/status/syslog",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/system/clock_status",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/system/system"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/system/flashops",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/system/flashops/backup",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/system/flashops/reset",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/system/flashops/restore",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/system/flashops/sysupgrade",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/system/packages",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/network/network"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/system/reboot/call",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "admin/system/reboot"
+   ]
+  },
+  {
+   "kind": "lua",
+   "name": "admin/uci/apply_rollback",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/uci/apply_unchecked",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/uci/changes",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/uci/confirm",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "lua",
+   "name": "admin/uci/revert",
+   "access": "write",
+   "categories": [],
+   "usedBy": []
+  }
+ ],
+ "uci": {
+  "read": [
+   "*",
+   "dhcp",
+   "dropbear",
+   "firewall",
+   "fstab",
+   "network",
+   "system",
+   "wireless"
+  ],
+  "write": [
+   "*",
+   "dhcp",
+   "dropbear",
+   "firewall",
+   "fstab",
+   "network",
+   "system",
+   "wireless"
+  ]
+ },
+ "coverage": {
+  "devices": [
+   "admin/network/dhcplease_status",
+   "admin/network/wireless_assoclist",
+   "admin/status/overview?status=1"
+  ],
+  "wan": [
+   "admin/network/iface_status",
+   "admin/status/overview?status=1"
+  ],
+  "wifi": [
+   "admin/network/wireless_assoclist",
+   "admin/network/wireless_scan_results",
+   "admin/network/wireless_status",
+   "admin/status/overview?status=1",
+   "admin/status/realtime/wireless_status"
+  ],
+  "ports": [
+   "admin/network/iface_status",
+   "admin/network/switch_status",
+   "admin/status/realtime/bandwidth_status"
+  ],
+  "topology": [],
+  "system": [
+   "admin/status/overview?status=1"
+  ]
+ }
+}

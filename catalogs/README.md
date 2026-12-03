@@ -14,6 +14,7 @@
 | 文件 | 固件 | 说明 |
 |---|---|---|
 | [`openwrt/openwrt-25.12.6-x86-64.json`](openwrt/openwrt-25.12.6-x86-64.json) | OpenWrt 25.12.6，x86/64 | 用来验证 OpenWrt（ubus/rpcd）分析器；拓扑缺失属正常，OpenWrt 本身没有 Mesh 拓扑接口 |
+| [`openwrt/openwrt-18.06.9-x86-64.json`](openwrt/openwrt-18.06.9-x86-64.json) | OpenWrt 18.06.9，x86/64 | 最后一代 Lua 版 LuCI，用来验证 Lua LuCI 分析器；数据接口来自控制器（`admin/...`），没有 `/ubus` |
 | [`tplink/tl-xdr6010-v2-1.0.9.json`](tplink/tl-xdr6010-v2-1.0.9.json) | TP-Link TL-XDR6010 易展版 V2.0，1.0.9 Build 20240205 | 第一个 TP-Link（dynaform `/ds` 接口）目录；固件未加密，squashfs 直接解出。未被任何页面引用的接口读写记为 unknown |
 | [`tplink/tl-xdr3010-v8-1.0.6.json`](tplink/tl-xdr3010-v8-1.0.6.json) | TP-Link TL-XDR3010 易展版 V8.0，1.0.6，瑞昱方案 | squashfs，与 XDR6010 同一套 dynaform 接口 |
 | [`tplink/tl-xdr6080-v1-1.0.17.json`](tplink/tl-xdr6080-v1-1.0.17.json) | TP-Link TL-XDR6080 易展Turbo版 V1.0，1.0.17，高通方案 | squashfs |

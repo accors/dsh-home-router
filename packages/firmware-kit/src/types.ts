@@ -48,6 +48,8 @@ export interface FirmwareCatalog {
   uci?: { read: string[]; write: string[] }
   /** For each data category the dsh-home-router tools need: the read endpoints that provide it. */
   coverage: Record<Category, string[]>
+  /** Admin code that could not be analyzed (e.g. LuCI controllers shipped as Lua bytecode); its endpoints are missing. */
+  opaque?: string[]
 }
 
 /** What one analyzer found; merged into the catalog. */
@@ -57,4 +59,5 @@ export interface Finding {
   pages: Page[]
   endpoints: Endpoint[]
   uci?: { read: string[]; write: string[] }
+  opaque?: string[]
 }

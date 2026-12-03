@@ -22,7 +22,8 @@
     "tp-link",
     "mercury",
     "xiaomi",
-    "huawei"
+    "huawei",
+    "openwrt"
   ],
   "license": "MIT",
   "engines": {

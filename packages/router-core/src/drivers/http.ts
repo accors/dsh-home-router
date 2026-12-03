@@ -1,4 +1,4 @@
-/** Small HTTP helpers shared by the JSON-speaking drivers (TP-Link, Xiaomi, Huawei). */
+/** Small HTTP helpers shared by the JSON-speaking drivers (TP-Link, Xiaomi, Huawei, OpenWrt). */
 import * as http from 'node:http'
 import * as https from 'node:https'
 import { RouterError } from '../errors.ts'
@@ -9,6 +9,8 @@ export interface HttpResponse {
   body: string
   /** Set-Cookie headers, for drivers whose session is a cookie. */
   cookies: string[]
+  /** Redirect target, when the router answered with one (older LuCI puts the session token in it). */
+  location?: string
 }
 
 export function request(
@@ -39,7 +41,12 @@ export function request(
       (res) => {
         const chunks: Buffer[] = []
         res.on('data', (c: Buffer) => chunks.push(c))
-        res.on('end', () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8'), cookies: res.headers['set-cookie'] ?? [] }))
+        res.on('end', () => resolve({
+          status: res.statusCode ?? 0,
+          body: Buffer.concat(chunks).toString('utf8'),
+          cookies: res.headers['set-cookie'] ?? [],
+          ...(res.headers.location ? { location: res.headers.location } : {}),
+        }))
         res.on('error', reject)
       },
     )

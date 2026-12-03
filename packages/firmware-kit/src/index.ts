@@ -1,4 +1,5 @@
 import { CATEGORIES, type Category } from '@dsh-home-router/sample-kit'
+import { analyzeLuciLua } from './analyzers/luci-lua.ts'
 import { analyzeOpenwrt } from './analyzers/openwrt.ts'
 import { analyzeTplinkDs } from './analyzers/tplink-ds.ts'
 import { analyzeXiaomi } from './analyzers/xiaomi.ts'
@@ -8,7 +9,7 @@ import { SCHEMA_VERSION, type Endpoint, type FirmwareCatalog, type FirmwareInfo,
 export * from './types.ts'
 export { Rootfs } from './fs.ts'
 
-const ANALYZERS: ((fs: Rootfs) => Finding | undefined)[] = [analyzeOpenwrt, analyzeTplinkDs, analyzeXiaomi]
+const ANALYZERS: ((fs: Rootfs) => Finding | undefined)[] = [analyzeOpenwrt, analyzeLuciLua, analyzeTplinkDs, analyzeXiaomi]
 
 /** `info` fills what the image does not say about itself (model and version are often only in the file name). */
 export function analyze(root: string, source?: FirmwareInfo['source'], info: Omit<FirmwareInfo, 'source'> = {}): FirmwareCatalog {
@@ -20,7 +21,9 @@ export function analyze(root: string, source?: FirmwareInfo['source'], info: Omi
   const coverage = Object.fromEntries(CATEGORIES.map((c) => [c,
     list.filter((e) => e.categories.includes(c) && (e.access === 'read' || e.access === 'both')).map((e) => e.name),
   ])) as Record<Category, string[]>
-  const uci = findings.find((f) => f.uci)?.uci
+  const merge = (k: 'read' | 'write') => [...new Set(findings.flatMap((f) => f.uci?.[k] ?? []))].sort()
+  const uci = findings.some((f) => f.uci) ? { read: merge('read'), write: merge('write') } : undefined
+  const opaque = findings.flatMap((f) => f.opaque ?? [])
   return {
     schemaVersion: SCHEMA_VERSION,
     kind: 'firmware-catalog',
@@ -30,5 +33,6 @@ export function analyze(root: string, source?: FirmwareInfo['source'], info: Omi
     endpoints: list,
     ...(uci ? { uci } : {}),
     coverage,
+    ...(opaque.length ? { opaque } : {}),
   }
 }
