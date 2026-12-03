@@ -1,0 +1,51 @@
+name: Publish
+
+# Pushing a tag such as v0.1.1 stages home-router-mcp and dsh-home-router on npm. Staged versions are not
+# public: a maintainer approves each one on npmjs.com (Staged Packages) with 2FA before it goes live.
+# npm authenticates this workflow by trusted publishing (OIDC): there is no npm token in the repository.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # Trusted publishing needs npm 11.5.1 or later; npm stage needs a recent npm too.
+      - run: npm install -g npm@latest
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - name: Check that the tag matches the package versions
+        run: |
+          for dir in packages/router-mcp packages/dsh-home-router; do
+            version=$(node -p "require('./$dir/package.json').version")
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::$dir is $version, tag is $GITHUB_REF_NAME"
+              exit 1
+            fi
+          done
+      - name: Stage on npm
+        run: |
+          for dir in packages/router-mcp packages/dsh-home-router; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already published, skipping"
+              continue
+            fi
+            (cd "$dir" && npm stage publish)
+          done
