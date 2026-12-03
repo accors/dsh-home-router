@@ -179,6 +179,9 @@ test('bodies that do not parse still lose their secrets and identities', () => {
   const html = r.scrubBody('<!doctype html><form><input name="wpa_key" value="hunter2secret"><script>var cfg={"pppoe_user":"13912345678","hostname":"Tom-iPad"}</script></form>')
   assert.doesNotMatch(html, /hunter2secret|13912345678|Tom-iPad/)
   assert.match(html, /name="wpa_key"/, 'field names are structure')
+  // A bare fragment goes the XML way: the field name stays a field name, the value is masked.
+  assert.equal(r.scrubBody('<input name="wpa_key" value="hunter2secret">'), '<input name="wpa_key" value="***">')
+  assert.doesNotMatch(r.scrubBody('<div><input type="password" name="pppoe_pwd" value="hunter2secret"/></div>'), /hunter2secret/)
   assert.doesNotMatch(r.scrubBody('wpa_psk=hunter2secret&mode=psk2'), /hunter2secret/)
   assert.doesNotMatch(r.scrubBody('<cfg><KeyPassphrase><![CDATA[hunter2secret]]></KeyPassphrase></cfg>'), /hunter2secret/)
   // Cut off at the capture limit, mid-value: no longer JSON, still scrubbed pair by pair.

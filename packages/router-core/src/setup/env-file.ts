@@ -9,6 +9,22 @@ import { dirname } from 'node:path'
 import { RouterError } from '../errors.ts'
 
 /**
+ * On Windows a rename onto a file that another process holds open (an editor, antivirus, a concurrent
+ * writer) fails with EPERM, EACCES or EBUSY for a moment; try again briefly before giving up.
+ */
+async function replaceFile(from: string, to: string): Promise<void> {
+  for (let i = 0; ; i++) {
+    try {
+      return await rename(from, to)
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code
+      if (i >= 20 || !['EPERM', 'EACCES', 'EBUSY'].includes(code ?? '')) throw err
+      await new Promise((r) => setTimeout(r, 25 * (i + 1)))
+    }
+  }
+}
+
+/**
  * Sets each key, replacing its first line and dropping later duplicates; new keys go at the end.
  * Values are single-quoted, which the .env reader takes literally (spaces, #, quotes included).
  */
@@ -39,7 +55,7 @@ export async function writeEnvValues(path: string, values: Record<string, string
   const tmp = `${path}.${randomBytes(6).toString('hex')}.tmp`
   try {
     await writeFile(tmp, out.join('\n') + '\n', { mode: 0o600, flag: 'wx' })
-    await rename(tmp, path)
+    await replaceFile(tmp, path)
   } catch (err) {
     await rm(tmp, { force: true })
     throw err
