@@ -107,3 +107,21 @@ test('write gate (auto-browse only): writes are not sent and are reported, reads
   await settle()
   assert.equal(x.status, 200, 'without auto-browse nothing is blocked')
 })
+
+test('write gate: a frame created after auto-browse started follows its gated parent', async () => {
+  const w = globalThis as { __dshRouterGate?: boolean; parent?: unknown }
+  posted.length = 0
+  w.__dshRouterGate = undefined
+  w.parent = { __dshRouterGate: true, parent: undefined }
+  try {
+    await assert.rejects(fetch('/goform/delDevice?mac=1'))
+    const x = new (g.XMLHttpRequest as typeof FakeXHR)()
+    x.open('GET', '/cgi-bin/luci/;stok=x/api/xqnetwork/set_wifi?on=0')
+    x.send()
+    await settle()
+    assert.equal(x.status, 0)
+    assert.equal(posted.filter((p) => p.blocked).length, 2)
+  } finally {
+    delete w.parent
+  }
+})

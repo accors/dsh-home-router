@@ -1,6 +1,6 @@
 {
   "name": "@dsh-home-router/collector-extension",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Browser extension (Chrome, Edge, Firefox) that records a router admin page's own API traffic, redacts it, and exports a sample pack for adding new router models to dsh-home-router.",
   "type": "module",

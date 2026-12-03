@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { maskIdentifiers, maskPublicIps, maskSerial } from '../src/index.ts'
+import { maskIdentifiers, maskPublicIps, maskSerial, redact, type Json } from '../src/index.ts'
 
 test('serials keep head and tail around a fixed-length middle', () => {
   assert.equal(maskSerial('ZX1234567890ABCD'), 'ZX12********ABCD')
@@ -38,4 +38,14 @@ test('maskIdentifiers walks the tree: serial keys, public IPs; versions, DNS, MA
     firmware: '1.2.3.4',
     nodes: [{ mac: 'aa:bb:cc:dd:ee:ff', name: 'Laptop', ip: '192.168.31.2' }],
   })
+})
+
+test('redact: camelCase key fields, PPPoE account names and name/value pairs', () => {
+  const out = redact({ wifiKey: 'k1', WpaKey: 'k2', key1: 'k3', pppoeName: '13912345678', PPPoEAccount: '13912345679', monkey: 'banana',
+    params: [{ name: 'wpa_psk', value: 'hunter2' }, { name: 'ssid', value: 'Home' }] } as Json) as Record<string, Json>
+  assert.deepEqual([out.wifiKey, out.WpaKey, out.key1], ['***', '***', '***'])
+  assert.doesNotMatch(JSON.stringify(out), /1391234567/)
+  assert.equal(out.monkey, 'banana')
+  assert.deepEqual(out.params, [{ name: 'wpa_psk', value: '***' }, { name: 'ssid', value: 'Home' }])
+  assert.deepEqual(Object.keys(maskIdentifiers({ '8.8.4.4': 1, '192.168.1.2': 2 } as Json) as object), ['8.8.**.**', '192.168.1.2'])
 })

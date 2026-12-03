@@ -3,6 +3,7 @@
  * network and the addresses routers commonly use, each checked with the brand detection's unauthenticated
  * GETs only. Nothing logs in.
  */
+import { lookup } from 'node:dns/promises'
 import { readFile } from 'node:fs/promises'
 import { networkInterfaces } from 'node:os'
 import { detectDriver } from '../drivers/detect.ts'
@@ -39,8 +40,23 @@ function localNetworkGuesses(): string[] {
     .map((a) => a!.address.replace(/\.\d+$/, '.1'))
 }
 
+/**
+ * A router name such as tplogin.cn is probed only while it points into the LAN: on other networks it is a
+ * public website, and the setup page must not offer one as a place to type the router password.
+ */
+async function pointsIntoLan(host: string): Promise<boolean> {
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return true
+  try {
+    const { address } = await lookup(host, { family: 4 })
+    return isPrivate(address)
+  } catch {
+    return false
+  }
+}
+
 export async function discoverRouters(timeoutMs = 2500, signal?: AbortSignal): Promise<Found[]> {
-  const hosts = [...new Set([...(await defaultGateways()), ...localNetworkGuesses(), ...COMMON])]
+  const candidates = [...new Set([...(await defaultGateways()), ...localNetworkGuesses(), ...COMMON])]
+  const hosts = (await Promise.all(candidates.map(async (h) => ((await pointsIntoLan(h)) ? h : undefined)))).filter((h): h is string => !!h)
   const found = await Promise.all(hosts.map(async (host) => {
     const url = `http://${host}`
     try {

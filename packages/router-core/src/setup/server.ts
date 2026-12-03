@@ -63,7 +63,11 @@ function readBody(req: IncomingMessage, limit = 8192): Promise<string> {
     req.setEncoding('utf8')
     req.on('data', (c: string) => {
       body += c
-      if (body.length > limit) reject(new RouterError('请求太大', 'ROUTER_CONFIG'))
+      if (body.length > limit) {
+        reject(new RouterError('请求太大', 'ROUTER_CONFIG'))
+        // Stop reading: an endless upload must not keep filling memory.
+        req.destroy()
+      }
     })
     req.on('end', () => resolve(body))
     req.on('error', reject)

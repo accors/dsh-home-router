@@ -9,6 +9,29 @@ const ACTION_KEY = /^(if_action|action|cmd|command|op|operation|act|todo|func|me
 const READ_VERB = /^(get|poll|refresh|query|read|list|show|load|init|fetch|status|info)/i
 const WRITE_WORD = /reboot|restart|reset|restore|factory|upgrade|firmware|backup|logout|reconnect|^do_/i
 const UBUS_READ = /^(get|status|info|list|board|read|query|dump|devices|clients|state)/i
+/**
+ * Words that make a URL an action, as whole words of the path or of a query value: set_wifi, delDevice,
+ * pppoe_stop, xqsystem/shutdown (Xiaomi and many goform consoles change settings with plain GETs). Whole
+ * words only, so settings, offset or address do not count. "update" is left out: ZTE's status poll is
+ * vue_home_device_data_no_update_sess.
+ */
+const ACTION_WORDS = new Set(['set', 'del', 'delete', 'add', 'remove', 'save', 'apply', 'commit', 'change', 'modify', 'edit', 'clear',
+  'enable', 'disable', 'start', 'stop', 'shutdown', 'kick', 'block', 'unblock', 'ban', 'bind', 'unbind', 'reboot', 'restart', 'reset',
+  'restore', 'upgrade', 'flash', 'format', 'logout', 'reconnect', 'disconnect', 'connect', 'pair', 'wps'])
+
+/** Lower-case words of a path or value: delDevice → del, device; pppoe_stop → pppoe, stop. */
+const words = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+const READ_WORDS = new Set(['get', 'query', 'list', 'read', 'show', 'status', 'info', 'fetch', 'load', 'poll', 'refresh', 'dump'])
+/** The action word of a path or value; a segment that starts with a read verb (get_ch_adj_enable) is a read. */
+const actionWord = (s: string) => {
+  for (const part of s.split(/[/;?&=]+/)) {
+    const ws = words(part)
+    if (ws.length && READ_WORDS.has(ws[0]!)) continue
+    const w = ws.find((x) => ACTION_WORDS.has(x))
+    if (w) return w
+  }
+  return undefined
+}
 
 function parseBody(body: string | undefined): Record<string, unknown>[] | undefined {
   if (!body) return []
@@ -33,6 +56,12 @@ export function isWriteRequest(method: string, url: string, body?: string): stri
   const query = Object.fromEntries(u.searchParams)
   if (WRITE_WORD.test(u.pathname.split('/').pop() ?? '') || /reboot|restart|reset|restore|factory|upgrade|logout/i.test(u.pathname)) return `path ${u.pathname}`
   for (const v of Object.values(query)) if (WRITE_WORD.test(v)) return `query ${v}`
+  const inPath = actionWord(u.pathname)
+  if (inPath) return `path ${u.pathname} (${inPath})`
+  for (const v of Object.values(query)) {
+    const w = actionWord(v)
+    if (w) return `query ${v} (${w})`
+  }
   const safeMethod = /^(GET|HEAD)$/i.test(method)
   const parsed = parseBody(body)
   if (!parsed && !safeMethod) return 'unreadable body'

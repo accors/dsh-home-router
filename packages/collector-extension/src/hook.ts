@@ -45,10 +45,32 @@ if (!w.__dshRouterHook) {
     window.postMessage({ channel: CHANNEL, req }, location.origin)
   }
 
+  /**
+   * The gate is switched on in the frames that exist when auto-browse starts. A frame the page creates or
+   * reloads later starts without the flag, so it follows its same-origin parents: one of them gated means
+   * this frame is gated too.
+   */
+  const gateOn = (): boolean => {
+    let f: Window = window
+    for (let i = 0; i < 16; i++) {
+      try {
+        if ((f as typeof w).__dshRouterGate) return true
+      } catch {
+        return false // a cross-origin parent: not the router's page
+      }
+      if (!f.parent || f.parent === f) return false
+      f = f.parent
+    }
+    return false
+  }
   /** While the gate is on, returns why a request must not be sent. */
   const gateReason = (method: string, url: string, body: string | undefined): string | undefined => {
-    if (!w.__dshRouterGate) return undefined
-    return isWriteRequest(method, new URL(url, location.href).href, body)
+    if (!gateOn()) return undefined
+    try {
+      return isWriteRequest(method, new URL(url, location.href).href, body)
+    } catch {
+      return 'could not inspect the request' // fail closed
+    }
   }
   const reportBlocked = (method: string, url: string, reason: string) =>
     window.postMessage({ channel: CHANNEL, blocked: { method, url: new URL(url, location.href).href, reason } }, location.origin)
@@ -103,7 +125,8 @@ if (!w.__dshRouterHook) {
         return Promise.reject(new TypeError('Failed to fetch'))
       }
     } catch {
-      // never break the page
+      // Could not tell what this request is: while gated, do not send it.
+      if (gateOn()) return Promise.reject(new TypeError('Failed to fetch'))
     }
     const result = Reflect.apply(nativeFetch, window, [input, init]) as Promise<Response>
     try {

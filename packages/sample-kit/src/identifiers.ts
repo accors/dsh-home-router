@@ -37,7 +37,8 @@ export function maskIdentifiers<T extends Json>(v: T, key = ''): T {
   if (Array.isArray(v)) return v.map((x) => maskIdentifiers(x, key)) as T
   if (v && typeof v === 'object') {
     const out: Record<string, Json> = {}
-    for (const [k, x] of Object.entries(v)) out[k] = maskIdentifiers(x, k)
+    // A public address can be a key too (a table keyed by peer address).
+    for (const [k, x] of Object.entries(v)) out[maskPublicIps(k)] = maskIdentifiers(x, k)
     return out as T
   }
   if (SERIAL_KEY.test(key) && (typeof v === 'string' || typeof v === 'number') && String(v).trim() !== '') return maskSerial(String(v)) as T

@@ -165,3 +165,40 @@ test('JSON numbers get the same treatment as strings: PINs, accounts and phone n
   assert.equal(out.online, 5)
   assert.equal(out.rx_bytes, 9876543210)
 })
+
+test('names that merely start like an interface are still identities; real interface names stay', () => {
+  const r = new Redactor()
+  const out = JSON.parse(r.scrubBody(JSON.stringify({ hostname: 'Brandon-iPhone', name: 'Rachel-PC', ssid: 'Brown_Family_5G', username: 'ra13912345678', SerialNumber: 'ETH0A1B2C3D4E',
+    ports: [{ name: 'LAN1' }, { name: 'eth0.2' }, { name: 'br-lan' }, { name: 'ETH_WAN' }, { name: 'wlan0' }] })))
+  for (const k of ['hostname', 'name', 'ssid', 'username', 'SerialNumber']) assert.doesNotMatch(String(out[k]), /Brandon|Rachel|Brown|1391|0A1B/, k)
+  assert.deepEqual(out.ports.map((p: { name: string }) => p.name), ['LAN1', 'eth0.2', 'br-lan', 'ETH_WAN', 'wlan0'])
+})
+
+test('bodies that do not parse still lose their secrets and identities', () => {
+  const r = new Redactor()
+  const html = r.scrubBody('<!doctype html><form><input name="wpa_key" value="hunter2secret"><script>var cfg={"pppoe_user":"13912345678","hostname":"Tom-iPad"}</script></form>')
+  assert.doesNotMatch(html, /hunter2secret|13912345678|Tom-iPad/)
+  assert.match(html, /name="wpa_key"/, 'field names are structure')
+  assert.doesNotMatch(r.scrubBody('wpa_psk=hunter2secret&mode=psk2'), /hunter2secret/)
+  assert.doesNotMatch(r.scrubBody('<cfg><KeyPassphrase><![CDATA[hunter2secret]]></KeyPassphrase></cfg>'), /hunter2secret/)
+  // Cut off at the capture limit, mid-value: no longer JSON, still scrubbed pair by pair.
+  const cut = r.scrubBody('{"wifi":{"password":"hunter2secret","ssid":"Smith Home","clients":[{"hostname":"Tom-iPad","rx":123456},{"hostname":"Ann-Lap')
+  assert.doesNotMatch(cut, /hunter2secret|Smith Home|Tom-iPad|Ann-Lap/)
+  assert.match(cut, /"rx":123456/)
+})
+
+test('MAC keys, more device-name fields, session tokens and prototype names are handled', () => {
+  const r = new Redactor()
+  assert.doesNotMatch(r.scrubBody(JSON.stringify({ 'AA:BB:CC:11:22:33': { name: 'x' } })), /11:22:33/)
+  const names = JSON.parse(r.scrubBody(JSON.stringify({ ActualName: 'Tom-iPad', oname: 'Tom-iPad2', origin_name: 'Ann', FriendlyName: 'Living Room TV' })))
+  assert.doesNotMatch(JSON.stringify(names), /Tom|Ann|Living/)
+  const sid = 'a'.repeat(32)
+  const rec = r.record({ t: 1, method: 'POST', url: `http://192.168.1.1/cgi-bin/luci/;stok=${'b'.repeat(32)}/admin/ubus`, status: 200, contentType: 'application/json', page: '/',
+    body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params: [sid, 'system', 'board', {}] }), response: JSON.stringify({ ubus_rpc_session: sid }) }, 0, 'http://192.168.1.1/')
+  assert.doesNotMatch(JSON.stringify(rec), /aaaaaaaa|bbbbbbbb/)
+  // Any LAN device may call itself "constructor".
+  const proto = r.scrubBody(JSON.stringify({ hostname: 'constructor', name: '__proto__' }))
+  assert.deepEqual(Object.keys(JSON.parse(proto)), ['hostname', 'name'])
+  assert.doesNotMatch(proto, /constructor|__proto__"/)
+  assert.doesNotThrow(() => r.scrubBody('<Host><HostName>constructor</HostName></Host>'))
+})

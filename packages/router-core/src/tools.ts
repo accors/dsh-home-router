@@ -11,9 +11,9 @@ import { withSetupLink } from './setup/index.ts'
 import type { Json } from './types.ts'
 
 /** Words that name an action rather than data. Checked on every raw read, whatever the brand. */
-const ACTION_WORD = /reboot|restart|reset|restore|factory|upgrade|backup|logout|delete|remove|apply|reconnect|format|unbind/i
-/** Verbs at the start of a word: set_x, x/do, setAlias; not settings, address or delay. */
-const ACTION_VERB = /(?:^|[^A-Za-z])(?:[Ss]et|[Dd]o|[Aa]dd|[Dd]el|[Ss]ave|[Cc]ommit|[Cc]hange|[Mm]odify)(?:[^a-z]|$)/
+const ACTION_WORD = /reboot|restart|reset|restore|factory|upgrade|backup|logout|delete|remove|apply|reconnect|unbind/i
+/** Verbs as whole words: set_x, x/do, setAlias, doFormat; not settings, address, delay or information. */
+const ACTION_VERB = /(?:(?<![A-Za-z])|(?<=[a-z])(?=[A-Z]))(?:[Ss]et|[Dd]o|[Aa]dd|[Dd]el|[Ss]ave|[Cc]ommit|[Cc]hange|[Mm]odify|[Ff]ormat)(?:[^a-z]|$)/
 
 /**
  * The first check on a raw read, before the driver's own: a page name, parameter name or value that names

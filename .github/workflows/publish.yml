@@ -2,7 +2,11 @@ name: Publish
 
 # Pushing a tag such as v0.1.1 stages home-router-mcp and dsh-home-router on npm. Staged versions are not
 # public: a maintainer approves each one on npmjs.com (Staged Packages) with 2FA before it goes live.
-# npm authenticates this workflow by trusted publishing (OIDC): there is no npm token in the repository.
+# npm authenticates the publish job by trusted publishing (OIDC): there is no npm token in the repository,
+# and on npmjs.com the trusted publisher may only stage, from this workflow and the npm environment.
+#
+# Two jobs so that dependency code never runs where the OIDC token can be minted: build installs, tests and
+# packs the tarballs; publish only downloads them and stages them. Actions are pinned to commits.
 on:
   push:
     tags: ['v*']
@@ -11,26 +15,17 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
+    outputs:
+      packed: ${{ steps.pack.outputs.packed }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          node-version: 24
-          cache: pnpm
-      # Trusted publishing needs npm 11.5.1 or later; npm stage needs a recent npm too.
-      - run: npm install -g npm@latest
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm build
-      - run: pnpm test
-      - name: Check that the tag matches the package versions
+          fetch-depth: 0
+      - name: Check that the tag is on main and matches the package versions
         run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
           for dir in packages/router-mcp packages/dsh-home-router; do
             version=$(node -p "require('./$dir/package.json').version")
             if [ "v$version" != "$GITHUB_REF_NAME" ]; then
@@ -38,8 +33,19 @@ jobs:
               exit 1
             fi
           done
-      - name: Stage on npm
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - name: Pack the versions not yet on npm
+        id: pack
         run: |
+          mkdir -p dist-npm
           for dir in packages/router-mcp packages/dsh-home-router; do
             name=$(node -p "require('./$dir/package.json').name")
             version=$(node -p "require('./$dir/package.json').version")
@@ -47,5 +53,39 @@ jobs:
               echo "$name@$version is already published, skipping"
               continue
             fi
-            (cd "$dir" && npm stage publish)
+            (cd "$dir" && npm pack --pack-destination "$GITHUB_WORKSPACE/dist-npm")
           done
+          if ls dist-npm/*.tgz >/dev/null 2>&1; then
+            (cd dist-npm && sha256sum *.tgz > SHA256SUMS && cat SHA256SUMS)
+            echo "packed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.pack.outputs.packed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: npm-tarballs
+          path: dist-npm/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: needs.build.outputs.packed == 'true'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: npm-tarballs
+          path: dist-npm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      # Trusted publishing needs npm 11.5.1 or later, npm stage a recent one; pinned, not "latest".
+      - run: npm install -g npm@12.2.3
+      - name: Stage on npm
+        run: |
+          cd dist-npm
+          sha256sum -c SHA256SUMS
+          for tgz in *.tgz; do npm stage publish "./$tgz"; done

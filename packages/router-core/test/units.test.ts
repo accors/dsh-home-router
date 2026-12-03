@@ -122,7 +122,8 @@ test('router_raw refuses action-like names for every brand before the driver run
     assert.throws(() => refuseActionLike(page, {}), { code: 'ROUTER_CONFIG' }, page)
   }
   assert.throws(() => refuseActionLike('vue_topo_data', { mode: 'reboot' }), { code: 'ROUTER_CONFIG' })
-  for (const page of ['vue_client_data', 'system/settings', 'ntwk/WlanGuideBasic', 'xqsystem/get_login_record', 'device/address', 'luci-rpc.getDHCPLeases']) {
+  assert.throws(() => refuseActionLike('system/doFormat', {}), { code: 'ROUTER_CONFIG' })
+  for (const page of ['vue_client_data', 'system/settings', 'ntwk/WlanGuideBasic', 'xqsystem/get_login_record', 'device/address', 'luci-rpc.getDHCPLeases', 'devinformation', 'vue_dev_info_data']) {
     assert.doesNotThrow(() => refuseActionLike(page, {}), page)
   }
 })

@@ -96,6 +96,28 @@ test('setup page: token, Host and Origin checks; discovery; one login per save; 
   await assert.rejects(raw(page.url), 'closed after saving')
 })
 
+test('setup page: an oversized upload is cut off instead of read to the end', async () => {
+  const page = await startSetupServer({ target: { envFile: tmpEnv(), passwordKey: 'ROUTER_PASSWORD' }, env: {}, discover: async () => [], verify: async () => ({ driver: 'x', label: 'X' }) })
+  const u = new URL(page.url)
+  let sent = 0
+  const outcome = await new Promise<string>((resolve) => {
+    const req = request({ host: u.hostname, port: u.port, path: `${u.pathname}save`, method: 'POST', headers: { host: u.host, 'content-type': 'application/json' } })
+    req.on('response', (res) => res.resume().on('end', () => resolve('answered')))
+    req.on('error', () => resolve('cut off'))
+    const chunk = 'x'.repeat(64 * 1024)
+    const pump = () => {
+      while (sent < 64 * 1024 * 1024) {
+        sent += chunk.length
+        if (!req.write(chunk)) return void req.once('drain', pump)
+      }
+      req.end()
+    }
+    pump()
+  })
+  assert.ok(sent < 64 * 1024 * 1024, `stopped after ${sent} bytes (${outcome})`)
+  page.close()
+})
+
 test('a missing address or password comes back with the setup link, the same one each time', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'router-setup-'))
   const env = join(dir, '.env')

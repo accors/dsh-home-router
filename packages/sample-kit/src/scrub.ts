@@ -27,12 +27,25 @@ function categoryOf(key: string): Category | undefined {
   if (/serial|^sn$|imei|imsi|iccid|^deviceid$|uuid|guid/i.test(key)) return 'serial'
   if (/phone|mobile|^tel$|telephone/i.test(key)) return 'phone'
   if (/(^|_)(user(name)?|account|login(name)?)$/i.test(key) || /ppp.*user|user.*ppp|^username$/i.test(key)) return 'account'
-  if (/(dev|device|host|client|node|nick|alias|parentdevice)_?name$|^(name|alias|hostname|hostalias|nickname|location)$/i.test(key)) return 'device'
+  if (/(dev|device|host|client|node|nick|alias|parentdevice|actual|origin|friendly|display|user_?set)_?name$|^(name|alias|hostname|hostalias|nickname|location|oname)$/i.test(key)) return 'device'
   return undefined
 }
 
-/** Interface and port tokens such as LAN1, ETH_WAN, wlan0 are structure, not identity. */
-const INTERFACE_TOKEN = /^(lan|wan|eth|wl|wlan|ra|rai|br|ppp|usb|ath|apcli|mld)[\w.-]*$/i
+/**
+ * Interface and port names such as LAN1, ETH_WAN, wlan0, br-lan, eth0.2 are structure, not identity. Only the
+ * whole name counts: Brandon-iPhone or ETH0A1B2C3 start the same way but are a device name and a serial.
+ */
+const INTERFACE_TOKEN = /^(lan|wan|eth|wl|wlan|ra|rai|br|ppp|usb|ath|apcli|mld)\d{0,3}([-_.](lan|wan|\d{1,3}))*$/i
+const HTML_TAG = /^(input|select|textarea|button|form|option|label|meta|link|script|a|div|span|img|td|tr|table|li|ul|p)$/i
+const HTML_STRUCTURE_ATTR = /^(name|id|class|type|for|href|src|rel|style|action|method)$/i
+/** Session tokens and ids: short-lived, but a sample has no use for them. */
+const SESSION_KEY = /session|^sid$|stok|csrf/i
+/**
+ * Credential-like key=value or "key":"value" pairs inside text that is not parsed (HTML, scripts, logs).
+ * The value runs to the next quote, &, whitespace, comma, semicolon or tag.
+ */
+const INLINE_SECRET = /(["']?)([\w.-]*(?:pwd|passw|passphrase|psk|secret|token|(?:wep|wpa|wifi|wlan|auth)_?key|_pin)[\w.-]*)\1(\s*[:=]\s*)(["']?)([^"'&\s,;<>]+)/gi
+const HTML_SECRET_INPUT = /(<input\b[^>]*\bname=["']?[\w.-]*(?:pwd|passw|passphrase|psk|secret|token|key|pin)[\w.-]*["']?[^>]*\bvalue=)(["'])([^"']*)\2/gi
 
 /** Too short or too common to search for across the whole sample without wrecking it. */
 const COMMON = new Set(['admin', 'root', 'user', 'home', 'guest', 'test', 'default', 'router', 'wifi', 'lan', 'wan', 'null', 'none', 'unknown', 'true', 'false'])
@@ -89,7 +102,8 @@ export class Redactor {
 
   private map(kind: string, original: string, make: (n: number) => string): string {
     const table = (this.s.maps[kind] ??= {})
-    const hit = table[original]
+    // Own entries only: a device may well be called "constructor" or "__proto__".
+    const hit = Object.hasOwn(table, original) ? table[original] : undefined
     if (hit !== undefined) return hit
     const n = (this.s.counters[kind] = (this.s.counters[kind] ?? 0) + 1)
     const fake = make(n)
@@ -99,7 +113,8 @@ export class Redactor {
 
   /** Whether a value is one this Redactor produced; rescanning must leave it alone. */
   private isFake(v: string): boolean {
-    return this.s.maps.fake?.[v.toLowerCase()] !== undefined
+    const fake = this.s.maps.fake
+    return !!fake && Object.hasOwn(fake, v.toLowerCase())
   }
 
   private pseudo(cat: Category, original: string): string {
@@ -146,7 +161,7 @@ export class Redactor {
   /** Layers 1–3 for one keyed value. */
   scrubValue(key: string, value: string): string {
     if (!value) return value
-    if (SECRET_KEY.test(key)) {
+    if (SECRET_KEY.test(key) || SESSION_KEY.test(key) || (key === 'params' && /^[0-9a-f]{32}$/i.test(value))) {
       this.s.stats.secrets++
       return '***'
     }
@@ -166,20 +181,50 @@ export class Redactor {
     const s = body.trimStart()
     if (s.startsWith('{') || s.startsWith('[')) {
       try {
-        return JSON.stringify(walkJson(JSON.parse(s), '', fn))
+        return JSON.stringify(walkJson(JSON.parse(s), '', fn, (k) => this.scrubText(k)))
       } catch {
-        // not JSON after all
+        // Not JSON after all, or cut off at the capture limit: the keyed rules still apply pair by pair below.
       }
     }
     if (s.startsWith('<') && !/^<!doctype html|^<html/i.test(s)) {
+      body = this.scrubLoose(body, (_k, v) => v)
+      body = body.replace(/<([A-Za-z_][\w.-]*)><!\[CDATA\[([\s\S]*?)\]\]><\/\1>/g, (_m, tag: string, v: string) => `<${tag}><![CDATA[${fn(tag, v)}]]></${tag}>`)
       let out = body.replace(/<ParaName>([^<]*)<\/ParaName>(\s*)<ParaValue>([^<]*)<\/ParaValue>/g,
         (_m, k: string, ws: string, v: string) => `<ParaName>${k}</ParaName>${ws}<ParaValue>${xmlEscape(fn(xmlUnescape(k), xmlUnescape(v)))}</ParaValue>`)
       out = out.replace(/<([A-Za-z_][\w.-]*)>([^<]*)<\/\1>/g, (m, tag: string, v: string) =>
         tag === 'ParaName' || tag === 'ParaValue' ? m : `<${tag}>${xmlEscape(fn(tag, xmlUnescape(v)))}</${tag}>`)
       // Attribute values go through the same keyed rules. No whole-text rescan: it would undo the keep rules.
-      return out.replace(/(\s)([\w:.-]+)="([^"]*)"/g, (_m, sp: string, name: string, v: string) => `${sp}${name}="${xmlEscape(fn(name, xmlUnescape(v)))}"`)
+      return out.replace(/<([A-Za-z][\w:.-]*)(\s[^<>]*?)(\/?)>/g, (_m, tag: string, attrs: string, close: string) => {
+        // In an HTML fragment, name, id and the like name form fields, not devices.
+        const html = HTML_TAG.test(tag)
+        const scrubbed = attrs.replace(/(\s)([\w:.-]+)="([^"]*)"/g, (m, sp: string, name: string, v: string) =>
+          html && HTML_STRUCTURE_ATTR.test(name) ? m : `${sp}${name}="${xmlEscape(fn(name, xmlUnescape(v)))}"`)
+        return `<${tag}${scrubbed}${close}>`
+      })
     }
-    return fn('', body)
+    return fn('', this.scrubLoose(body, fn))
+  }
+
+  /**
+   * Text that did not parse (HTML, scripts, logs, JSON cut off at the capture limit): every "key": "value"
+   * or "key": number pair still goes through the keyed rules, then credential-looking key=value pairs and
+   * password inputs are masked.
+   */
+  private scrubLoose(text: string, fn: (key: string, value: string) => string): string {
+    let n = 0
+    const count = () => (n++, '***')
+    const out = text
+      .replace(/"([^"\\]{1,64})"(\s*:\s*)"((?:[^"\\]|\\.)*)"/g, (_m, k: string, sep: string, v: string) => `"${k}"${sep}"${fn(k, v)}"`)
+      // The last value of a body cut off mid-string has no closing quote.
+      .replace(/"([^"\\]{1,64})"(\s*:\s*)"((?:[^"\\]|\\.)*)$/, (_m, k: string, sep: string, v: string) => `"${k}"${sep}"${fn(k, v)}`)
+      .replace(/"([^"\\]{1,64})"(\s*:\s*)(-?\d{4,})(?=\s*[,}\]]|$)/g, (m, k: string, sep: string, v: string) => {
+        const r = fn(k, v)
+        return r === v ? m : `"${k}"${sep}"${r}"`
+      })
+      .replace(HTML_SECRET_INPUT, (_m, head: string, q: string) => `${head}${q}${count()}${q}`)
+      .replace(INLINE_SECRET, (m, q1: string, k: string, sep: string, q2: string, v: string) => (v === '***' ? m : `${q1}${k}${q1}${sep}${q2}${count()}`))
+    this.s.stats.secrets += n
+    return out
   }
 
   /** Turns one raw request into a redacted record (layers 1–3). */
@@ -192,7 +237,7 @@ export class Redactor {
     const rec: CapturedRequest = {
       t: Math.max(0, raw.t - startedAt),
       method: raw.method.toUpperCase(),
-      path: this.scrubText(url.pathname),
+      path: this.scrubText(url.pathname.replace(/;stok=[^/]+/i, ';stok=***')),
       query: Object.fromEntries(Object.entries(query).map(([k, v]) => [k, this.scrubValue(k, v)])),
       status: raw.status,
       contentType: raw.contentType.split(';')[0].trim(),
@@ -269,15 +314,16 @@ export class Redactor {
 }
 
 /** Numbers go through the same rules as strings (a PIN or phone number may be sent as a JSON number); one left as it was stays a number. */
-function walkJson(v: unknown, key: string, fn: (k: string, v: string) => string): unknown {
+function walkJson(v: unknown, key: string, fn: (k: string, v: string) => string, keyFn: (k: string) => string = (k) => k): unknown {
   if (typeof v === 'string') return fn(key, v)
   if (typeof v === 'number') {
     const s = String(v)
     const out = fn(key, s)
     return out === s ? v : out
   }
-  if (Array.isArray(v)) return v.map((x) => walkJson(x, key, fn))
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walkJson(x, k, fn)]))
+  if (Array.isArray(v)) return v.map((x) => walkJson(x, key, fn, keyFn))
+  // Keys get the by-shape rules only (a table keyed by MAC or address); by-name rules need the key itself.
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [keyFn(k), walkJson(x, k, fn, keyFn)]))
   return v
 }
 

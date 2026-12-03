@@ -88,6 +88,18 @@ test('write gate fails closed: a POST passes only with a known read marker', () 
   assert.equal(isWriteRequest('GET', '/api/status'), undefined)
 })
 
+test('write gate: GETs that name an action are blocked; reads that only mention one are not', () => {
+  for (const url of ['/cgi-bin/luci/;stok=x/api/xqnetwork/set_wifi?wifiIndex=1&on=0', '/cgi-bin/luci/;stok=x/api/misystem/set_router_name?name=x',
+    '/cgi-bin/luci/;stok=x/api/xqsystem/shutdown', '/cgi-bin/luci/;stok=x/api/xqnetwork/pppoe_stop', '/goform/delDevice?mac=1',
+    '/?_type=vueData&_tag=wlan_disable_lua', '/api?cmd=kickDevice']) {
+    assert.ok(isWriteRequest('GET', url), url)
+  }
+  for (const url of ['/cgi-bin/luci/;stok=x/api/xqnetwork/get_ch_adj_enable', '/cgi-bin/luci/;stok=x/api/misystem/devicelist',
+    '/?_type=vueData&_tag=vue_home_device_data_no_update_sess&IF_OP=refresh', '/api/system/settings', '/api/device/address']) {
+    assert.equal(isWriteRequest('GET', url), undefined, url)
+  }
+})
+
 test('write gate: OpenWrt ubus reads pass, calls that change state do not', () => {
   const ubus = (obj: string, m: string) => isWriteRequest('POST', '/ubus', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: ['sid', obj, m, {}] }))
   assert.equal(ubus('system', 'board'), undefined)

@@ -21,14 +21,41 @@ export interface RouterSession {
 /** Errors that can mean "this is not the brand we took it for". */
 const WRONG_BRAND = new Set(['ROUTER_HTTP', 'ROUTER_NOT_SUPPORTED'])
 
-/** Runs every driver call through `onError` first. */
-function watched(driver: RouterDriver, onError: (err: unknown) => void): RouterDriver {
+/** How long a lockout reported by the router keeps every call away from it. */
+export const LOCKOUT_PAUSE_MS = 5 * 60_000
+
+/**
+ * Runs the driver's calls one after another and through `onError`. After a rejected login no call reaches the
+ * router again: routers lock the account after a few wrong passwords, and parallel tool calls would otherwise
+ * each log in once. A new password makes a new driver, which starts clean. After a lockout calls pause for
+ * LOCKOUT_PAUSE_MS. Logging out is never held back.
+ */
+function guarded(driver: RouterDriver, onError: (err: unknown) => void, now = Date.now): RouterDriver {
+  let queue: Promise<unknown> = Promise.resolve()
+  let refused: { err: RouterError; until: number } | undefined
   const out = {} as Record<string, unknown>
   for (const [k, fn] of Object.entries(driver) as [string, (...a: unknown[]) => Promise<unknown>][]) {
-    out[k] = (...args: unknown[]) => fn(...args).catch((err) => {
-      onError(err)
-      throw err
-    })
+    if (k === 'close') {
+      out[k] = fn
+      continue
+    }
+    out[k] = (...args: unknown[]) => {
+      const next = queue.then(async () => {
+        if (refused && now() < refused.until) {
+          throw new RouterError(`${refused.err.message}（为避免路由器锁定，没有再次登录；改好密码设置后会自动重试）`, refused.err.code, { cause: refused.err })
+        }
+        try {
+          return await fn(...args)
+        } catch (err) {
+          if (err instanceof RouterError && err.code === 'ROUTER_LOGIN_REJECTED') refused = { err, until: Infinity }
+          if (err instanceof RouterError && err.code === 'ROUTER_LOGIN_LOCKED') refused = { err, until: now() + LOCKOUT_PAUSE_MS }
+          onError(err)
+          throw err
+        }
+      })
+      queue = next.catch(() => undefined)
+      return next
+    }
   }
   return out as unknown as RouterDriver
 }
@@ -55,11 +82,9 @@ export function createSession(load: () => Promise<Resolved>): RouterSession {
         current = {
           key,
           def,
-          driver: auto
-            ? watched(driver, (err) => {
-              if (err instanceof RouterError && WRONG_BRAND.has(err.code)) detected = undefined
-            })
-            : driver,
+          driver: guarded(driver, (err) => {
+            if (auto && err instanceof RouterError && WRONG_BRAND.has(err.code)) detected = undefined
+          }),
         }
       }
       return current
