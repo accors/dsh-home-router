@@ -34,14 +34,20 @@ export function parseEnv(text: string): Record<string, string> {
   return out
 }
 
-function readEnvFile(path: string, explicit: boolean): Record<string, string> {
+function readEnvFile(path: string, explicit: boolean, passwordKey: string): Record<string, string> {
   try {
     return parseEnv(readFileSync(path, 'utf8'))
   } catch (err) {
-    if (!explicit && (err as NodeJS.ErrnoException).code === 'ENOENT') return {}
-    throw new RouterError(`读取 ${path} 失败: ${(err as Error).message}`, 'ROUTER_CONFIG', { cause: err })
+    const missing = (err as NodeJS.ErrnoException).code === 'ENOENT'
+    if (!explicit && missing) return {}
+    // A named file that does not exist yet may be a typo, or simply not written yet: the setup page can write it.
+    throw new RouterError(`读取 ${path} 失败: ${(err as Error).message}`, 'ROUTER_CONFIG', { cause: err, ...(missing ? { setup: { envFile: path, passwordKey } } : {}) })
   }
 }
+
+/** The .env file the settings read: the configured one, ROUTER_ENV_FILE, or the default. */
+export const envFilePath = (cfg: Pick<RouterSettings, 'envFile'>, env: NodeJS.ProcessEnv = process.env) =>
+  cfg.envFile || env.ROUTER_ENV_FILE || DEFAULT_ENV_FILE
 
 const truthy = (v: string | undefined) => /^(1|true|yes|on)$/i.test(v ?? '')
 
@@ -70,8 +76,8 @@ export async function resolveSettings(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<Resolved> {
   const fileExplicit = Boolean(cfg.envFile || env.ROUTER_ENV_FILE)
-  const path = cfg.envFile || env.ROUTER_ENV_FILE || DEFAULT_ENV_FILE
-  const file = readEnvFile(path, fileExplicit)
+  const path = envFilePath(cfg, env)
+  const file = readEnvFile(path, fileExplicit, cfg.passwordRef || DEFAULT_PASSWORD_REF)
   const get = (k: string) => env[k] || file[k] || undefined
 
   const driverId = cfg.driver || get('ROUTER_DRIVER') || AUTO_DRIVER
@@ -79,12 +85,12 @@ export async function resolveSettings(
   if (!driver && driverId !== AUTO_DRIVER) throw new RouterError(`不支持的路由器类型: ${driverId}（可选: ${[AUTO_DRIVER, ...Object.keys(DRIVERS)].join(', ')}）`, 'ROUTER_CONFIG')
 
   const url = (cfg.url || get('ROUTER_URL') || '').replace(/\/+$/, '')
-  if (!url) throw new RouterError(`未设置路由器地址：在插件设置中填写，或设置 ROUTER_URL（环境变量或 ${path}），如 http://192.168.5.1`, 'ROUTER_CONFIG')
+  if (!url) throw new RouterError(`未设置路由器地址：在插件设置中填写，或设置 ROUTER_URL（环境变量或 ${path}），如 http://192.168.5.1`, 'ROUTER_CONFIG', { setup: { envFile: path, passwordKey: cfg.passwordRef || DEFAULT_PASSWORD_REF } })
   if (!/^https?:\/\/[^/]+/i.test(url)) throw new RouterError(`路由器地址格式不对: ${url}（应以 http:// 或 https:// 开头）`, 'ROUTER_CONFIG')
 
   const ref = cfg.passwordRef || DEFAULT_PASSWORD_REF
   const password = (await lookupSecret?.(ref)) || get(ref) || ''
-  const missingPassword = password ? undefined : new RouterError(`未设置管理密码：在插件设置中填写，或设置 ${ref}（环境变量或 ${path}）`, 'ROUTER_CONFIG')
+  const missingPassword = password ? undefined : new RouterError(`未设置管理密码：在插件设置中填写，或设置 ${ref}（环境变量或 ${path}）`, 'ROUTER_CONFIG', { setup: { envFile: path, passwordKey: cfg.passwordRef || DEFAULT_PASSWORD_REF } })
 
   const probeText = get('ROUTER_PROBE_HOST') || DEFAULT_PROBE
   const probe = parseProbe(probeText, 443)

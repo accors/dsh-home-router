@@ -6,7 +6,9 @@ MCP 服务：让 AI 助手**只读**查询家用路由器——在线设备、�
 
 也可以让 AI 助手装：把“请按 https://github.com/accors/dsh-home-router/blob/main/docs/install-mcp.md 安装并配置 home-router-mcp”发给它。
 
-地址和密码放在 `~/.config/home-router/.env`，不要写进 MCP 客户端的配置文件（客户端配置常被同步或分享）：
+运行 `npx -y home-router-mcp setup`，在打开的网页里填路由器密码（地址会自动找）。没配置就调用工具时，报错里也会给出这个网页的链接。密码只存在本机的 `~/.config/home-router/.env`，不要写进 MCP 客户端的配置文件。
+
+也可以手动编辑这个文件：
 
 ```sh
 ROUTER_URL=http://192.168.5.1

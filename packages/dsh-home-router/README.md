@@ -32,7 +32,7 @@ dsh plugin --profile <profile> add dsh-home-router
 
 在 dsh 的 **插件** 页点 `dsh-home-router` 的 **配置**，填管理地址（如 `http://192.168.5.1`）和管理密码。密码存进 dsh 的凭据存储，不写进配置文件。品牌默认自动识别。
 
-没有设置页时（如 `dsh headless`），用 `~/.config/home-router/.env`：
+没有设置页时（如 `dsh headless`），调用任一工具会在报错里给出本机设置网页的链接，在网页里填密码即可（也可以运行 `npx -y home-router-mcp setup`）。或者手动编辑 `~/.config/home-router/.env`：
 
 ```sh
 ROUTER_URL=http://192.168.5.1

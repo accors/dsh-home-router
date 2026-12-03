@@ -6,6 +6,7 @@ import { maskIdentifiers, redact } from '@dsh-home-router/sample-kit'
 import { diagnose } from './diagnose.ts'
 import { DRIVERS } from './drivers/index.ts'
 import type { RouterSession } from './session.ts'
+import { withSetupLink } from './setup/index.ts'
 import type { Json } from './types.ts'
 
 export type ParamSpec =
@@ -139,10 +140,17 @@ const SPECS: readonly ToolSpec[] = [
 /**
  * Every result passes through maskIdentifiers: serial numbers and public IP addresses are masked before they
  * reach the model. MACs, names and LAN addresses stay, since router_device looks devices up by MAC.
+ * A missing address or password comes back with a link to the setup page on this machine.
  */
 export const TOOLS: readonly ToolSpec[] = SPECS.map((spec) => ({
   ...spec,
-  execute: async (s, args, signal) => maskIdentifiers(await spec.execute(s, args, signal)),
+  async execute(s, args, signal) {
+    try {
+      return maskIdentifiers(await spec.execute(s, args, signal))
+    } catch (err) {
+      throw await withSetupLink(err)
+    }
+  },
 }))
 
 /**

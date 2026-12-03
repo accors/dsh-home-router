@@ -4,7 +4,7 @@
 
 ## 硬性规则
 
-- **不要在对话里索要或复述路由器密码**。密码由用户自己在 dsh 设置页填写，或自己编辑 `.env` 文件填写；你不读取、不打印 `.env` 的内容。
+- **不要在对话里索要或复述路由器密码**。密码由用户在 dsh 设置页或本机的设置网页里填写；你不读取、不打印 `.env` 的内容。
 - 登录失败（`ROUTER_LOGIN_REJECTED`、`ROUTER_LOGIN_LOCKED`）后**不要重试**：路由器多次输错密码会锁定登录。请用户检查密码后再说。
 - 不要修改路由器的任何设置，也不要用 SSH 或 Telnet 登录路由器。
 
@@ -30,14 +30,7 @@ dsh plugin --profile <profile> add dsh-home-router
 - 管理密码：用户自己填，保存后存进 dsh 的凭据存储。
 - 路由器类型保持“自动识别”即可。
 
-**终端界面、headless**：没有设置页，用 `.env` 文件。你可以创建 `~/.config/home-router/.env`，只写地址和一个空的密码项：
-
-```sh
-ROUTER_URL=http://192.168.5.1
-ROUTER_PASSWORD=
-```
-
-在 Linux、macOS 上执行 `chmod 600 ~/.config/home-router/.env`。然后请用户自己打开这个文件，在 `ROUTER_PASSWORD=` 后面填上密码。
+**终端界面、headless**：没有设置页，用本机的设置网页。在 dsh 里调用一次 `router_status`，报错里有设置网页的链接；或者在后台运行 `npx -y home-router-mcp setup`，它会打开浏览器并打印链接，用户保存后自动退出。把链接发给用户，页面会自动查找路由器并填好地址，用户填管理密码，点“保存并测试”。链接只能在这台电脑上打开，30 分钟内有效。
 
 ## 4. 验证
 
@@ -45,7 +38,7 @@ ROUTER_PASSWORD=
 
 | 错误码 | 处理 |
 |---|---|
-| `ROUTER_CONFIG` | 地址或密码没填，或格式不对（地址要以 `http://` 或 `https://` 开头） |
+| `ROUTER_CONFIG` | 地址或密码没填（终端界面、headless 下报错里有设置网页的链接，发给用户），或格式不对（地址要以 `http://` 或 `https://` 开头） |
 | `ROUTER_NETWORK` | 连不上路由器：确认地址能在浏览器里打开，以及这台电脑连着这个路由器 |
 | `ROUTER_NOT_SUPPORTED` | 没能识别品牌：在配置里手动选路由器类型；目前支持中兴、TP-Link/水星、小米/Redmi、华为、OpenWrt |
 | `ROUTER_LOGIN_REJECTED` | 密码不对。不要重试，请用户检查密码 |

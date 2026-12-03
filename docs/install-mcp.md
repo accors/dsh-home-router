@@ -4,7 +4,7 @@
 
 ## 硬性规则
 
-- **不要在对话里索要或复述路由器密码**。密码由用户自己编辑 `.env` 文件填写；你不读取、不打印 `.env` 的内容，也不把密码写进 MCP 客户端的配置文件。
+- **不要在对话里索要或复述路由器密码**。密码由用户在设置网页里填写；你不读取、不打印 `.env` 的内容，也不把密码写进 MCP 客户端的配置文件。
 - 登录失败（`ROUTER_LOGIN_REJECTED`、`ROUTER_LOGIN_LOCKED`）后**不要重试**：路由器多次输错密码会锁定登录。请用户检查密码后再说。
 - 不要修改路由器的任何设置，也不要用 SSH 或 Telnet 登录路由器。
 
@@ -13,20 +13,7 @@
 - `node -v` 应为 22.18 或更高，`npx` 可用。
 - 问清用户用的是哪个 MCP 客户端（Claude Code、Claude Desktop、Cursor、Cherry Studio 等）。如果用户用的是 DeepSeek Harness（dsh），改按 [install-dsh.md](install-dsh.md) 装插件版。
 
-## 2. 配置路由器地址
-
-创建 `~/.config/home-router/.env`（Windows 上是用户目录下的 `.config\home-router\.env`），只写地址和一个空的密码项：
-
-```sh
-ROUTER_URL=http://192.168.5.1
-ROUTER_PASSWORD=
-```
-
-- 地址是路由器后台的地址。不知道的话，可以帮用户查默认网关（Linux `ip route show default`，macOS `route -n get default`，Windows `ipconfig`），在前面加 `http://`。
-- 在 Linux、macOS 上执行 `chmod 600 ~/.config/home-router/.env`。
-- 然后请用户自己打开这个文件，在 `ROUTER_PASSWORD=` 后面填上密码。品牌会自动识别，不用填。
-
-## 3. 接入客户端
+## 2. 接入客户端
 
 Claude Code：
 
@@ -42,15 +29,26 @@ claude mcp add home-router -- npx -y home-router-mcp
 
 配置里不要放 `ROUTER_PASSWORD`：客户端配置常被同步或分享，密码只放在 `.env`。
 
+## 3. 让用户填地址和密码
+
+用户在本机的设置网页里填写，密码从浏览器直接存到这台电脑上，不经过你。拿到设置网页链接有两种办法：
+
+- 你已经能调用 `router_status`：调用它，报错里就有设置网页的链接。
+- 你还不能调用（比如刚装好，客户端要重启或新开会话才加载工具）：在后台运行 `npx -y home-router-mcp setup`。它会打开浏览器并打印链接，等用户保存后自动退出，最多等 30 分钟。
+
+把链接发给用户，请用户在浏览器里打开。页面会自动查找家里的路由器并填好地址，用户只需要填管理密码，点“保存并测试”。链接只能在这台电脑上打开，30 分钟内有效。等用户说保存成功再继续。
+
+用户习惯自己改文件的话，也可以直接编辑 `~/.config/home-router/.env`（Windows 上是用户目录下的 `.config\home-router\.env`），写上 `ROUTER_URL=` 和 `ROUTER_PASSWORD=` 两行。
+
 ## 4. 验证
 
-调用 `router_status`。返回里有 `wan_connected` 和 `driver` 就说明装好了。出错时按错误码处理：
+调用 `router_status`（当前会话还不能调用的话，请用户重启客户端或新开一个会话再试）。返回里有 `wan_connected` 和 `driver` 就说明装好了。出错时按错误码处理：
 
 | 错误码 | 处理 |
 |---|---|
-| `ROUTER_CONFIG` | 地址或密码没填，或格式不对（地址要以 `http://` 或 `https://` 开头） |
+| `ROUTER_CONFIG` | 地址或密码没填：报错里有设置网页的链接，发给用户；或格式不对（地址要以 `http://` 或 `https://` 开头） |
 | `ROUTER_NETWORK` | 连不上路由器：确认地址能在浏览器里打开，以及这台电脑连着这个路由器 |
-| `ROUTER_NOT_SUPPORTED` | 没能识别品牌：在 `.env` 里加 `ROUTER_DRIVER=`，可选 `zte`、`tplink`、`xiaomi`、`huawei`、`openwrt` |
+| `ROUTER_NOT_SUPPORTED` | 没能识别品牌：目前支持中兴、TP-Link/水星、小米/Redmi、华为、OpenWrt。确实是这些品牌的话，可以在 `.env` 里加一行 `ROUTER_DRIVER=`（`zte`、`tplink`、`xiaomi`、`huawei`、`openwrt`） |
 | `ROUTER_LOGIN_REJECTED` | 密码不对。不要重试，请用户检查密码 |
 | `ROUTER_LOGIN_LOCKED` | 路由器暂时锁定了登录，等几分钟再试 |
 | `ROUTER_SESSION_BUSY` | 用户正在浏览器里登录着路由器后台，请用户先在浏览器里退出 |
