@@ -1,0 +1,1874 @@
+{
+ "schemaVersion": 1,
+ "kind": "firmware-catalog",
+ "firmware": {
+  "vendor": "Xiaomi",
+  "version": "1.0.122",
+  "target": "ipq/ipq50xx_64",
+  "model": "小米路由器AX6000 (RA72)",
+  "source": {
+   "url": "https://cdn.cnbj1.fds.api.mi-img.com/xiaoqiang/rom/ra72/miwifi_ra72_firmware_87010_1.0.122.bin",
+   "sha256": "e4d3fd52d40832791df7740198f67855ce505ba520ef618e74ad1019f0c61615"
+  }
+ },
+ "stacks": [
+  "openwrt-ubus",
+  "xiaomi-api"
+ ],
+ "pages": [
+  {
+   "path": "web/apindex"
+  },
+  {
+   "path": "web/apindex_d01"
+  },
+  {
+   "path": "web/apsetting/roam"
+  },
+  {
+   "path": "web/apsetting/wifi"
+  },
+  {
+   "path": "web/inc/aprouterchange.js"
+  },
+  {
+   "path": "web/inc/g.js"
+  },
+  {
+   "path": "web/inc/guestwifi"
+  },
+  {
+   "path": "web/inc/netmod.js"
+  },
+  {
+   "path": "web/inc/password.js"
+  },
+  {
+   "path": "web/inc/reboot.js"
+  },
+  {
+   "path": "web/inc/speedtest.js"
+  },
+  {
+   "path": "web/inc/sysinfo.js"
+  },
+  {
+   "path": "web/inc/upgrade.js"
+  },
+  {
+   "path": "web/index"
+  },
+  {
+   "path": "web/init/guide"
+  },
+  {
+   "path": "web/init/hello"
+  },
+  {
+   "path": "web/setting/ddns"
+  },
+  {
+   "path": "web/setting/dhcp_ip_mac"
+  },
+  {
+   "path": "web/setting/dmz"
+  },
+  {
+   "path": "web/setting/lannetset"
+  },
+  {
+   "path": "web/setting/nat"
+  },
+  {
+   "path": "web/setting/nat_dmz"
+  },
+  {
+   "path": "web/setting/qos"
+  },
+  {
+   "path": "web/setting/qos_lite"
+  },
+  {
+   "path": "web/setting/safe"
+  },
+  {
+   "path": "web/setting/upgrade_manual"
+  },
+  {
+   "path": "web/setting/upnp"
+  },
+  {
+   "path": "web/setting/vpn"
+  },
+  {
+   "path": "web/setting/wan"
+  },
+  {
+   "path": "web/setting/wifi"
+  },
+  {
+   "path": "web/sysauth"
+  },
+  {
+   "path": "web/syslock"
+  },
+  {
+   "path": "web/topograph"
+  },
+  {
+   "path": "www/js/init_info.js"
+  },
+  {
+   "path": "www/self_diag/pages/custom.html"
+  },
+  {
+   "path": "www/self_diag/pages/download.html"
+  },
+  {
+   "path": "www/self_diag/pages/harddisk.html"
+  },
+  {
+   "path": "www/self_diag/pages/index.html"
+  },
+  {
+   "path": "www/self_diag/pages/usb.html"
+  },
+  {
+   "path": "www/self_diag/pages/wireless.html"
+  },
+  {
+   "path": "www/self_diag/resource/js/common.js"
+  },
+  {
+   "path": "www/static/js/init.6c9c3a96fcb994596df5.js"
+  },
+  {
+   "path": "www/static/js/main.126e38d4affccc66c96c.js"
+  }
+ ],
+ "endpoints": [
+  {
+   "kind": "ubus",
+   "name": "session.access",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "ubus",
+   "name": "session.login",
+   "access": "read",
+   "categories": [],
+   "usedBy": []
+  },
+  {
+   "kind": "http",
+   "name": "api:misns.wifi_share_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/qos"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.active",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/index"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.bandwidth_test",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/speedtest.js",
+    "www/self_diag/pages/index.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.c_backup",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.c_restore",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.c_upload",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.check_ip_conflict",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.devicelist",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "web/apindex",
+    "web/inc/g.js",
+    "web/index",
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.disk_smartctl",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/harddisk.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.get_config_result",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.get_elink",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/inc/netmod.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.get_netwan_mode",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.messages",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.mi_vpn",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.mi_vpn_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.net_diagnose_result",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.net_diagnose_start",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.newstatus",
+   "access": "read",
+   "categories": [
+    "system",
+    "wan"
+   ],
+   "usedBy": [
+    "web/apindex",
+    "web/index"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.pppoe_status",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "web/init/guide",
+    "www/self_diag/pages/index.html",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.qos_guest",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/qos"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.qos_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/qos",
+    "web/setting/qos_lite"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.qos_limits",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/qos"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.qos_mode",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/qos"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.qos_offlimit",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/qos"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.qos_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/qos",
+    "web/setting/qos_lite"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.qos_xq",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/qos"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.r_ip_conflict",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.router_info",
+   "access": "read",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.router_name",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_band",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/speedtest.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_elink",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/netmod.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_log",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_router_lanap",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/init/guide"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_router_lanap_init",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_router_name",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_router_normal",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/init/guide",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_router_wifiap",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/init/guide"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_router_wifiap_init",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.set_sys_time",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.smartvpn_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.smartvpn_mac",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.smartvpn_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.smartvpn_url",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.status",
+   "access": "read",
+   "categories": [
+    "system",
+    "wan"
+   ],
+   "usedBy": [
+    "web/apindex",
+    "web/apindex_d01",
+    "web/index",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.sys_log",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.sys_time",
+   "access": "read",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.topo_graph",
+   "access": "read",
+   "categories": [
+    "topology"
+   ],
+   "usedBy": [
+    "web/inc/g.js",
+    "web/inc/sysinfo.js",
+    "web/topograph"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.vas_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/init/guide"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.vas_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/init/guide",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.web_access_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/safe"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:misystem.web_access_opt",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/safe"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqdatacenter.request",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/index"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetdetect.nettb",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/index"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetdetect.netupspeed",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/inc/speedtest.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.add_mesh_node",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.add_range_redirect",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/nat",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.add_redirect",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/nat",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.add_server",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/ddns"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.check_wan_type",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "web/init/guide",
+    "web/setting/wan",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.ddns",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/ddns"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.ddns_edit",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/ddns"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.ddns_reload",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/ddns"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.del_server",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/ddns"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.delete_redirect",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/nat",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diag_disk_test",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/harddisk.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diag_get_log",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/download.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diag_get_paras",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/custom.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diag_hdd_status",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/harddisk.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diag_set_paras",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/custom.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diag_usb_test",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/usb.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diag_wifi_test",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/wireless.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diagdevicelist",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/wireless.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diagdiskstatus",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/harddisk.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.diagudiskstatus",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/self_diag/pages/usb.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.disable_ap",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/netmod.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.disable_lan_ap",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/netmod.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.dmz",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/dmz",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.dmz_off",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/dmz",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.dmz_reload",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/dmz",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.edit_device",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/safe"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_addnode_status",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_ipv6_firewall",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_is_ap",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_miotrelay_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/wifi",
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_miscan_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/wifi",
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_netmode",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_server",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/ddns"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_son_backhaul_mode",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_wan_lan_port",
+   "access": "read",
+   "categories": [
+    "ports"
+   ],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.get_wan_port_status",
+   "access": "read",
+   "categories": [
+    "wan",
+    "ports"
+   ],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.ipv6_status",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.lan_dhcp",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/lannetset"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.lan_info",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/lannetset"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.mac_bind",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/dhcp_ip_mac"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.mac_clone",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.mac_unbind",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/dhcp_ip_mac"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.macbind_info",
+   "access": "read",
+   "categories": [
+    "devices"
+   ],
+   "usedBy": [
+    "web/setting/dhcp_ip_mac"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.manually_add",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/safe"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.miotrelay_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/wifi",
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.miscan_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/wifi",
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.portforward",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/nat",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.pppoe_catch",
+   "access": "unknown",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "web/init/guide",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.pppoe_start",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.pppoe_status",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "web/index",
+    "web/setting/wan",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.pppoe_stop",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.redirect_apply",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/nat",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.scan_mesh_node",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.server_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/ddns"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_all_wifi",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/wifi",
+    "web/setting/wifi",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_dmz",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/dmz",
+    "web/setting/nat_dmz"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_ipv6_firewall",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_lan_ap",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/netmod.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_lan_dhcp",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/lannetset"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_lan_ip",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/lannetset"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_son_backhaul_mode",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wan",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/init/guide",
+    "web/setting/wan",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wan6",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wan_lan_port",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wan_lan_swap",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wan_new",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wan_speed",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wifi",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/wifi",
+    "web/inc/guestwifi",
+    "web/setting/wifi",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wifi_ap",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/aprouterchange.js",
+    "web/inc/netmod.js",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wifi_ax",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/wifi",
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wifi_macfilter",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/safe"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wifi_txbf",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/wifi",
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wifi_txpwr",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.set_wifi_weak",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/apsetting/roam",
+    "web/setting/upnp"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.wan_info",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "web/setting/wan"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.wan_link",
+   "access": "read",
+   "categories": [
+    "wan"
+   ],
+   "usedBy": [
+    "web/inc/netmod.js",
+    "web/init/guide",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.wifi_detail_all",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "web/apindex",
+    "web/apindex_d01",
+    "web/apsetting/roam",
+    "web/apsetting/wifi",
+    "web/inc/g.js",
+    "web/inc/netmod.js",
+    "web/index",
+    "web/setting/upnp",
+    "web/setting/wifi",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.wifi_detail_all_two",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.wifi_diag_detail_all",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "www/self_diag/pages/wireless.html"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.wifi_list",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "web/inc/aprouterchange.js",
+    "web/inc/netmod.js",
+    "web/init/guide",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.wifi_macfilter_info",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "web/setting/safe"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqnetwork.wifiap_signal",
+   "access": "read",
+   "categories": [
+    "wifi"
+   ],
+   "usedBy": [
+    "web/apindex",
+    "web/apindex_d01"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.cancel",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/syslock"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.check_rom_update",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.country_code",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.del_vpn",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.flash_permission",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/syslock"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.flash_rom",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/upgrade_manual",
+    "web/syslock"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.get_languages",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.init_info",
+   "access": "read",
+   "categories": [
+    "system"
+   ],
+   "usedBy": [
+    "www/js/init_info.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.login",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/init/hello",
+    "web/sysauth",
+    "www/self_diag/resource/js/common.js",
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.reboot",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/reboot.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.reset",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/reboot.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.set_country_code",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/wifi"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.set_language",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/g.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.set_mac_filter",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/index"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.set_name_password",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/password.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.set_privacy",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/init/guide"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.set_privacy_new",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "www/static/js/init.6c9c3a96fcb994596df5.js",
+    "www/static/js/main.126e38d4affccc66c96c.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.set_vpn",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.set_vpnauto",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.shutdown",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/reboot.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.upgrade_rom",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/syslock"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.upgrade_status",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/upgrade.js",
+    "web/syslock"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.upload_log",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.upload_plug",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.upload_rom",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js",
+    "web/setting/upgrade_manual"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.upnp",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/upnp"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.upnp_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/upnp"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.usbmode",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.usbservice",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/inc/sysinfo.js"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.vpn",
+   "access": "unknown",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.vpn_status",
+   "access": "read",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  },
+  {
+   "kind": "http",
+   "name": "api:xqsystem.vpn_switch",
+   "access": "write",
+   "categories": [],
+   "usedBy": [
+    "web/setting/vpn"
+   ]
+  }
+ ],
+ "uci": {
+  "read": [],
+  "write": []
+ },
+ "coverage": {
+  "devices": [
+   "api:misystem.devicelist",
+   "api:xqnetwork.macbind_info"
+  ],
+  "wan": [
+   "api:misystem.get_netwan_mode",
+   "api:misystem.newstatus",
+   "api:misystem.pppoe_status",
+   "api:misystem.status",
+   "api:xqnetwork.check_wan_type",
+   "api:xqnetwork.get_wan_port_status",
+   "api:xqnetwork.ipv6_status",
+   "api:xqnetwork.pppoe_status",
+   "api:xqnetwork.wan_info",
+   "api:xqnetwork.wan_link"
+  ],
+  "wifi": [
+   "api:xqnetwork.wifi_detail_all",
+   "api:xqnetwork.wifi_detail_all_two",
+   "api:xqnetwork.wifi_diag_detail_all",
+   "api:xqnetwork.wifi_list",
+   "api:xqnetwork.wifi_macfilter_info",
+   "api:xqnetwork.wifiap_signal"
+  ],
+  "ports": [
+   "api:xqnetwork.get_wan_lan_port",
+   "api:xqnetwork.get_wan_port_status"
+  ],
+  "topology": [
+   "api:misystem.topo_graph"
+  ],
+  "system": [
+   "api:misystem.newstatus",
+   "api:misystem.router_info",
+   "api:misystem.status",
+   "api:misystem.sys_time",
+   "api:xqsystem.init_info"
+  ]
+ }
+}

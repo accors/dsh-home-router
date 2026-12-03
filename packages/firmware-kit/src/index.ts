@@ -1,13 +1,14 @@
 import { CATEGORIES, type Category } from '@dsh-home-router/sample-kit'
 import { analyzeOpenwrt } from './analyzers/openwrt.ts'
 import { analyzeTplinkDs } from './analyzers/tplink-ds.ts'
+import { analyzeXiaomi } from './analyzers/xiaomi.ts'
 import { Rootfs } from './fs.ts'
 import { SCHEMA_VERSION, type Endpoint, type FirmwareCatalog, type FirmwareInfo, type Finding } from './types.ts'
 
 export * from './types.ts'
 export { Rootfs } from './fs.ts'
 
-const ANALYZERS: ((fs: Rootfs) => Finding | undefined)[] = [analyzeOpenwrt, analyzeTplinkDs]
+const ANALYZERS: ((fs: Rootfs) => Finding | undefined)[] = [analyzeOpenwrt, analyzeTplinkDs, analyzeXiaomi]
 
 /** `info` fills what the image does not say about itself (model and version are often only in the file name). */
 export function analyze(root: string, source?: FirmwareInfo['source'], info: Omit<FirmwareInfo, 'source'> = {}): FirmwareCatalog {
