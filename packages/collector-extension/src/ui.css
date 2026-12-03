@@ -1,0 +1,23 @@
+:root { color-scheme: light dark; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+body { margin: 0; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #8884; background: #8881; cursor: pointer; }
+button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+button.danger { color: #dc2626; }
+button:disabled { opacity: .5; cursor: default; }
+.muted { opacity: .7; font-size: 12px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #dc2626; margin-right: 6px; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+/* popup */
+.popup { width: 320px; padding: 14px; display: grid; gap: 10px; }
+.popup h1 { font-size: 15px; margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* preview */
+.preview { max-width: 1100px; margin: 0 auto; padding: 20px; display: grid; gap: 14px; }
+.preview h1 { font-size: 20px; margin: 0; }
+.box { border: 1px solid #8884; border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+.warn { border-color: #d97706; }
+textarea, input[type=text] { font: inherit; width: 100%; box-sizing: border-box; padding: 6px; border-radius: 6px; border: 1px solid #8886; background: transparent; color: inherit; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #8883; vertical-align: top; }
+details pre { white-space: pre-wrap; word-break: break-all; max-height: 360px; overflow: auto; margin: 6px 0; padding: 8px; background: #8881; border-radius: 6px; }
+.tag { font-size: 11px; padding: 0 6px; border-radius: 4px; background: #8882; margin-left: 4px; }

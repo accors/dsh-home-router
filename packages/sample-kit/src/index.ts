@@ -1,2 +1,5 @@
 export type { Json } from './json.ts'
 export { redact, SECRET_KEY } from './redact.ts'
+export * from './sample.ts'
+export { Redactor, expandV6, unsafeToBackscan, type FinalizeOptions, type Finalized, type RedactorState, type Warning } from './scrub.ts'
+export { createZip, crc32, type ZipEntry } from './zip.ts'

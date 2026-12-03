@@ -4,3 +4,4 @@ lib/
 *.tgz
 .env
 dev.patch.yml
+dist/

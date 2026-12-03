@@ -34,9 +34,9 @@
 
 ### 3.1 形态
 
-- Chrome / Edge 的 MV3 扩展，TypeScript 编写。Firefox 支持 MV3 的可选主机权限，放到第二期。
+- MV3 扩展，TypeScript 编写，**第一期起同时支持 Chrome、Edge、Firefox**（已确认）；Safari 暂不考虑。Edge 就是 Chromium，和 Chrome 用同一份构建产物；Firefox 单独出一份 manifest（见 3.5）。
 - 界面只做一个弹窗（popup），加一个预览页（扩展内部页面）。用原生 DOM 或 Preact 就够，不需要 Vue/React 全家桶。
-- 构建工具：WXT 或 esbuild 加一个手写 manifest，二选一，倾向 esbuild，和插件保持一致。
+- 构建工具：esbuild 加构建脚本生成的 manifest，和插件保持一致。构建产物分 `dist/chromium` 和 `dist/firefox` 两份。
 
 ### 3.2 权限（尽量收窄，方便过商店审核）
 
@@ -46,8 +46,8 @@
 - 用户在路由器后台点“开始录制”时，扩展调用 `chrome.permissions.request`，只申请**当前这个源**（例如 `http://192.168.1.1/*`）的权限。
 - 授权后，用 `chrome.scripting.registerContentScripts` 只在这个源注册录制脚本，设置为 `world: "MAIN"`、`runAt: "document_start"`，然后刷新页面。这样从页面加载的第一个请求起就能录到。
 - 停止录制时注销脚本，并撤销该源的权限（`chrome.permissions.remove`）。
-- 其他权限：`storage`（存录制中的数据）、`scripting`、`downloads`（导出 ZIP）。不申请 `cookies`、`webRequest`、`tabs`。
-- 上传相关：主机权限只多一个上传服务的域名（`https://<上传域名>/*`）；`externally_connectable` 只允许这个域名下的验证页和扩展通信（见第 7 节）。
+- 其他权限：`storage`（存录制中的数据）、`scripting`。导出 ZIP 用预览页里的下载链接，不需要 `downloads`。不申请 `cookies`、`webRequest`、`tabs`。
+- 上传相关：主机权限只多一个上传服务的域名（`https://<上传域名>/*`），验证页通过一个只在该域名生效的内容脚本把令牌交给扩展（见第 7 节）。不用 `externally_connectable`，因为 Firefox 不支持。
 
 ### 3.3 录制
 
@@ -70,7 +70,7 @@
 - 中兴的前端用 XHR，小米、OpenWrt（LuCI）用 fetch/XHR，两种都要包装。
 - 静态资源（js/css/图片）不记录。单个响应超过 512 KB 时截断，并标记 `truncated`。
 - 同一个 `path + query` 只保留最近 3 次，避免轮询接口把样本撑大。
-- 录到的数据**先在页面里打码，再发给扩展后台存储**，原始响应不落盘。
+- 录到的数据经内容脚本转给扩展后台，**在后台先打码再存储**，原始响应不落盘。打码放在后台而不是页面里，是因为同一个设备名在整次录制中要映射成同一个假名，映射表必须跨页面刷新保留；映射表只存在 `storage.session`（内存）里，关浏览器即清空。
 - 登录相关请求（URL 或表单字段命中 login/auth/token/passwd 等规则）只记录 URL 和字段名，请求体与响应一律丢弃。
 
 ### 3.4 静态目录（零请求）
@@ -78,6 +78,18 @@
 导出时，扩展顺带解析当前页面已经加载的 JS 文件，提取数据页目录：页面名、前端用的 GET/POST、所在功能模块。这就是之前在维护者的中兴路由器上验证过的静态分析：22 个分包、106 个 tag。
 
 这一步只读浏览器已经下载的脚本，不发任何新请求。维护者可以据此知道“这个型号还有哪些页面没点到”。
+
+### 3.5 浏览器兼容
+
+| 项目 | Chrome / Edge | Firefox |
+|---|---|---|
+| 后台 | `background.service_worker` | `background.scripts`（事件页，Firefox 还不支持扩展 service worker） |
+| 最低版本 | 116 | 128（`registerContentScripts` 的 `world: "MAIN"`、`optional_host_permissions` 都从 128 起支持） |
+| 扩展标识 | 无需声明 | `browser_specific_settings.gecko.id`；上架 AMO 时按要求填 `data_collection_permissions` |
+| 授权弹窗 | 弹窗里调用 `permissions.request` 即可 | 授权提示出现时弹窗可能被关掉，所以弹窗先把“待录制的标签页和源”告诉后台，后台在 `permissions.onAdded` 里接着开始录制 |
+| API 命名空间 | `chrome.*` | 代码统一用 `globalThis.browser ?? chrome`，两边都走 Promise |
+| 压缩 | `CompressionStream('deflate-raw')` | 同左（113 起） |
+| 测试安装 | 开发者模式“加载已解压的扩展程序” | `about:debugging` 临时加载；正式分发要经 AMO 签名 |
 
 ## 4. 自动采集（已确认要做；第三期，默认关闭）
 
@@ -134,7 +146,7 @@ router-sample-<brand>-<model>-<date>.zip
 扩展：打码 → 预览确认 → 打成 ZIP → 用维护者公钥加密
   └─ 打开 https://<上传域名>/verify（维护者域名下的网页）
        └─ 网页里完成 Turnstile 人机验证，拿到一次性验证令牌
-       └─ 网页通过 externally_connectable 把令牌交回扩展
+       └─ 扩展只在该域名注册的内容脚本收到令牌，转交扩展后台（三个浏览器同一套做法）
 扩展：PUT https://<上传域名>/v1/samples（请求头带令牌，请求体是加密后的包）
 Worker：向 Cloudflare 校验令牌 → 检查大小、频率 → 写入 R2 → 返回提交编号
 扩展：显示提交编号（如 RS-20261203-7F3K），用户在 issue / 群里报型号时带上它
@@ -199,9 +211,9 @@ dsh-home-router/
 | 期 | 内容 | 验证方式 |
 |---|---|---|
 | 零 | 改成 monorepo：把插件移到 `packages/dsh-home-router`，把 `redact()` 等打码代码移到 `packages/sample-kit` | 插件测试仍然全部通过，打包出来的安装包内容不变 |
-| 一 | 手动录制、四层打码、预览页、下载 ZIP；Chrome/Edge 以开发者模式加载 | 在维护者的中兴路由器上录一遍，人工检查样本包里不含真实设备名、SSID、MAC、宽带账号；把打码结果写成回归测试 |
+| 一 | 手动录制、四层打码、预览页、下载 ZIP；Chrome、Edge、Firefox 三个浏览器都能加载 | 在维护者的中兴路由器上录一遍，人工检查样本包里不含真实设备名、SSID、MAC、宽带账号；把打码结果写成回归测试 |
 | 二 | 浏览器端加密、上传服务（Worker + R2 + Turnstile 验证页）、提交编号、解密脚本；导入脚本、兼容性报告、真实样本测试 | 从国内网络完整走一遍上传，维护者下载解密后用导入脚本跑通 `pnpm test`；验证超大包、无令牌、重复令牌、超频都会被拒绝 |
-| 三 | 自动采集（白名单）、GitHub issue 模板；上架商店和 Firefox 视名字与上架决定再说 | — |
+| 三 | 自动采集（白名单）、GitHub issue 模板；上架 Chrome 应用商店、Edge 加载项、Firefox AMO 视名字与上架决定再说 | — |
 | 不做 | 写操作表单的自动生成与回放 | 插件保持只读的决定不变 |
 
 ## 11. 风险
@@ -223,5 +235,6 @@ dsh-home-router/
 | 提交渠道 | 自建上传服务：Cloudflare Worker + R2 + Turnstile，部署在维护者自己的 Cloudflare 账号和域名下；浏览器端加密；保留下载 ZIP；不做 gist |
 | 目标用户 | 主要在国内，所以只用自有域名，不用 workers.dev / r2.dev |
 | 自动采集 | 做，放在第三期，默认关闭 |
+| 支持的浏览器 | Chrome、Edge、Firefox，第一期起都支持；Safari 暂不考虑 |
 | 名字、是否上架 | 待定；上架前需要准备隐私政策页面（可以复用 7.5 的说明） |
 | 上传用哪个子域名 | 待定（第二期开始前要定） |

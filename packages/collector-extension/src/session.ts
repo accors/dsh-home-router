@@ -1,0 +1,58 @@
+/** The one recording session the extension keeps, in storage.session (memory only). Browser-independent. */
+import type { CapturedRequest, RedactorState } from '@dsh-home-router/sample-kit'
+
+export interface Session {
+  origin: string
+  startedAt: number
+  stoppedAt?: number
+  recording: boolean
+  /** Holds the originals behind the pseudonyms: never leaves the browser. */
+  redactor: RedactorState
+  records: CapturedRequest[]
+  /** Serialised size of records. */
+  bytes: number
+  /** Requests dropped because the session was full. */
+  dropped: number
+}
+
+/** storage.session holds 10 MB in Chrome; leave room for the redactor maps. */
+export const MAX_BYTES = 7 * 1024 * 1024
+/** Polling endpoints repeat; keep the latest few of each. */
+export const KEEP_PER_ENDPOINT = 3
+
+export const newSession = (origin: string, redactor: RedactorState, now = Date.now()): Session => ({
+  origin, startedAt: now, recording: true, redactor, records: [], bytes: 0, dropped: 0,
+})
+
+const endpointKey = (r: CapturedRequest) =>
+  `${r.method} ${r.path}?${Object.keys(r.query).sort().map((k) => `${k}=${r.query[k]}`).join('&')}`
+
+const sizeOf = (r: CapturedRequest) => JSON.stringify(r).length
+
+/** Adds a record in place; returns false when it was dropped because the session is full. */
+export function addRecord(s: Session, rec: CapturedRequest): boolean {
+  const key = endpointKey(rec)
+  const same = s.records.filter((r) => endpointKey(r) === key)
+  if (same.length >= KEEP_PER_ENDPOINT) {
+    const oldest = same[0]
+    s.records.splice(s.records.indexOf(oldest), 1)
+    s.bytes -= sizeOf(oldest)
+  }
+  const size = sizeOf(rec)
+  if (s.bytes + size > MAX_BYTES) {
+    s.dropped++
+    return false
+  }
+  s.records.push(rec)
+  s.bytes += size
+  return true
+}
+
+/**
+ * The match pattern for an origin. Match patterns cannot carry a port in Firefox,
+ * and a pattern without one matches every port, so the port is left out.
+ */
+export function originPattern(origin: string): string {
+  const u = new URL(origin)
+  return `${u.protocol}//${u.hostname}/*`
+}
