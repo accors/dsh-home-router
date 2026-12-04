@@ -34,7 +34,6 @@ const common = {
   default_locale: 'en',
   // declarativeNetRequestWithHostAccess: the write gate's network layer, only on the origin the user granted.
   permissions: ['storage', 'scripting', 'activeTab', 'declarativeNetRequestWithHostAccess'],
-  optional_host_permissions: ['http://*/*', 'https://*/*'],
   // 16 and 32 are a simplified drawing that stays legible in the toolbar; the larger sizes carry the details.
   icons: ICONS,
   action: { default_popup: 'popup.html', default_title: msg('name'), default_icon: { 16: ICONS[16], 32: ICONS[32] } },
@@ -50,6 +49,10 @@ const targets = {
     manifest: {
       ...common,
       background: { scripts: ['background.js'] },
+      // Chromium works from the activeTab grant of the toolbar click, which lasts while the tab stays on the
+      // router's origin, reloads included. In Firefox activeTab ends at every reload and does not cover
+      // declarativeNetRequest, so Firefox asks for the one origin at the start of a recording instead.
+      optional_host_permissions: ['http://*/*', 'https://*/*'],
       browser_specific_settings: {
         gecko: {
           id: 'router-collector@dsh-home-router',

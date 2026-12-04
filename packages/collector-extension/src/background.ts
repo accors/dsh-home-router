@@ -223,7 +223,8 @@ async function collectCatalog(tabId: number, origin: string, startedAt: number) 
       }
     }
     const MAX = 12_000_000
-    // From the page first; the background only as a fallback for what the page could not get.
+    // From the page first; the background only as a fallback for what the page could not get (Firefox: the
+    // background has no access to the router in Chromium, which works from activeTab).
     const fetchAll = async (urls: string[]): Promise<ScriptFile[]> => {
       const [r] = await ext.scripting.executeScript({ target: { tabId }, func: fetchInPage, args: [urls, MAX] }).catch(() => [])
       const got = ((r?.result ?? []) as (ScriptFile | null)[]).filter((f): f is ScriptFile => !!f)

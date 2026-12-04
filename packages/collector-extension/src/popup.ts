@@ -84,8 +84,11 @@ async function render(note?: string) {
       startBtn.disabled = true
       startBtn.textContent = t('starting')
       await send({ type: 'arm', tabId, origin })
-      const granted = await ext.permissions.request({ origins: [originPattern(origin)] }).catch(() => false)
-      if (!granted) return render(t('denied'))
+      // Firefox asks for this one origin; Chromium already has it from the activeTab grant of this click.
+      if (ext.runtime.getManifest().optional_host_permissions?.length) {
+        const granted = await ext.permissions.request({ origins: [originPattern(origin)] }).catch(() => false)
+        if (!granted) return render(t('denied'))
+      }
       await send({ type: 'start', tabId, origin })
       await render()
     }
