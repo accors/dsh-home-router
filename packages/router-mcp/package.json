@@ -1,6 +1,6 @@
 {
   "name": "home-router-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "MCP 服务：让 AI 助手只读查询家用路由器——在线设备、外网、网口、Wi-Fi、Mesh 拓扑。走路由器自带的 Web 管理接口，自动识别品牌（中兴、TP-Link/水星、小米、华为、OpenWrt）。",
   "type": "module",
   "bin": {
