@@ -1,6 +1,6 @@
-# 路由器样本采集扩展（开发版）
+# 路由器后台接口导出（浏览器扩展）
 
-用来给 [dsh-home-router](../../README.md) 适配新的路由器型号：登录自家路由器后台，扩展录下后台页面自己发出的接口请求，打码后导出 ZIP 样本包，交给维护者。还没上架商店，目前叫 “Router Sample Collector (dev)”。工作方式和打码规则见 [docs/collector-extension.md](../../docs/collector-extension.md)。
+用来给 [dsh-home-router](../../README.md) 适配新的路由器型号：登录自家路由器后台，扩展录下后台页面自己发出的接口请求，打码后导出 ZIP 样本包，交给维护者。英文名 Home Router API Exporter，还没上架商店。工作方式和打码规则见 [docs/collector-extension.md](../../docs/collector-extension.md)。
 
 支持 Chrome / Edge 116+、Firefox 128+。
 

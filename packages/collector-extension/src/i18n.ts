@@ -1,5 +1,5 @@
 const zh = {
-  title: '路由器样本采集',
+  title: '路由器后台接口导出',
   notWeb: '请先在这个标签页打开路由器的管理后台，再点开本扩展。',
   site: '当前网站',
   start: '开始录制',
@@ -65,7 +65,7 @@ const zh = {
 }
 
 const en: typeof zh = {
-  title: 'Router sample collector',
+  title: 'Home Router API Exporter',
   notWeb: "Open your router's admin page in this tab first, then click the extension.",
   site: 'This site',
   start: 'Start recording',

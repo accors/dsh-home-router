@@ -7,9 +7,9 @@
 | [`packages/router-mcp`](packages/router-mcp) | MCP 服务（`home-router-mcp`），发布到 npm |
 | [`packages/dsh-home-router`](packages/dsh-home-router) | DeepSeek Harness（dsh）插件，发布到 npm |
 | [`packages/router-core`](packages/router-core) | 品牌驱动、自动识别、配置读取和工具定义，供 MCP 服务和 dsh 插件共用；不单独发布 |
-| [`packages/collector-extension`](packages/collector-extension) | 样本采集浏览器扩展（Chrome、Edge、Firefox）：录制路由器后台的接口、打码、导出样本包 |
+| [`packages/collector-extension`](packages/collector-extension) | 浏览器扩展“路由器后台接口导出”（Home Router API Exporter；Chrome、Edge、Firefox）：录制路由器后台的接口、打码、导出样本包 |
 | [`packages/firmware-kit`](packages/firmware-kit) | 维护者工具：从解包后的固件里提取页面和接口清单（读写、信息类别），结果放在 [`catalogs/`](catalogs) |
-| [`packages/sample-kit`](packages/sample-kit) | 打码器、样本格式、ZIP 打包（以后还有加解密、导入脚本），供驱动核心和采集扩展共用；不单独发布 |
+| [`packages/sample-kit`](packages/sample-kit) | 打码器、样本格式、ZIP 打包（以后还有加解密、导入脚本），供驱动核心和浏览器扩展共用；不单独发布 |
 
 计划中：样本上传服务，见 [docs/collector-extension.md](docs/collector-extension.md)。
 

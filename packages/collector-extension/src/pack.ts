@@ -21,8 +21,8 @@ export function scrubOrigin(origin: string): string {
   return `${u.protocol}//${host}`
 }
 
-const README = `This is a router sample pack made by the dsh-home-router collector extension.
-它由 dsh-home-router 采集扩展生成，用来给 dsh-home-router 适配新的路由器型号。
+const README = `This is a router sample pack made by the Home Router API Exporter browser extension.
+它由浏览器扩展“路由器后台接口导出”生成，用来给 dsh-home-router 适配新的路由器型号。
 
 manifest.json   型号、固件版本、打码统计 / model, firmware, redaction counts
 requests.jsonl  录到的接口，每行一个请求，已打码 / recorded API requests, one per line, redacted
