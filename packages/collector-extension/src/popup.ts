@@ -30,7 +30,7 @@ function autoSection(st: Status): Node[] {
     return out
   }
   if (a?.stoppedBy) {
-    const why = { done: t('whyDone'), covered: t('whyCovered'), user: t('whyUser'), timeout: t('whyTimeout') }[a.stoppedBy]
+    const why = { done: t('whyDone'), covered: t('whyCovered'), user: t('whyUser'), timeout: t('whyTimeout'), noGate: t('whyNoGate') }[a.stoppedBy]
     out.push(h('div', { class: 'muted', textContent: t('autoEnded', { why }) }))
     if (st.blocked) out.push(h('div', { class: 'muted', textContent: t('autoBlocked', { n: st.blocked }) }))
     if (!st.requests) out.push(h('div', { textContent: t('autoNoData') }))

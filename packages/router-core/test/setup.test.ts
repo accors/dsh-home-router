@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -38,6 +38,31 @@ test('.env writer replaces the file atomically: a file that was readable by othe
   assert.ok(['a', 'b', 'c'].includes(env.ROUTER_PASSWORD!))
   if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o777, 0o600)
   assert.deepEqual(readdirSync(dirname(file)), ['.env'])
+})
+
+test('.env writer keeps a symlinked .env a link and writes the file it points to', { skip: process.platform === 'win32' }, async () => {
+  const root = mkdtempSync(join(tmpdir(), 'router-setup-'))
+  mkdirSync(join(root, 'dotfiles'))
+  mkdirSync(join(root, 'config'))
+  const real = join(root, 'dotfiles', 'router.env')
+  writeFileSync(real, '# kept\nROUTER_URL=http://192.168.1.1\n')
+  // A relative link to a relative link, as stow makes them.
+  symlinkSync('../dotfiles/router.env', join(root, 'config', 'middle.env'))
+  symlinkSync('middle.env', join(root, 'config', '.env'))
+  await writeEnvValues(join(root, 'config', '.env'), { ROUTER_PASSWORD: 'pw' })
+  assert.ok(lstatSync(join(root, 'config', '.env')).isSymbolicLink())
+  assert.ok(lstatSync(join(root, 'config', 'middle.env')).isSymbolicLink())
+  assert.deepEqual(parseEnv(readFileSync(real, 'utf8')), { ROUTER_URL: 'http://192.168.1.1', ROUTER_PASSWORD: 'pw' })
+  assert.ok(readFileSync(real, 'utf8').startsWith('# kept\n'))
+  // A link whose target does not exist yet creates the target.
+  symlinkSync('../dotfiles/new.env', join(root, 'config', 'dangling.env'))
+  await writeEnvValues(join(root, 'config', 'dangling.env'), { ROUTER_URL: 'http://10.0.0.1' })
+  assert.ok(lstatSync(join(root, 'config', 'dangling.env')).isSymbolicLink())
+  assert.equal(parseEnv(readFileSync(join(root, 'dotfiles', 'new.env'), 'utf8')).ROUTER_URL, 'http://10.0.0.1')
+  // A loop is refused instead of spinning.
+  symlinkSync('loop-b', join(root, 'config', 'loop-a'))
+  symlinkSync('loop-a', join(root, 'config', 'loop-b'))
+  await assert.rejects(writeEnvValues(join(root, 'config', 'loop-a'), { ROUTER_URL: 'http://10.0.0.1' }), /符号链接/)
 })
 
 /** A raw request, so the Host and Origin headers can be set. */

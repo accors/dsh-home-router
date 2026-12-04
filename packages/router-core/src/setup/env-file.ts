@@ -4,8 +4,8 @@
  * midway leaves the old file whole and the password is never in a file others can read.
  */
 import { randomBytes } from 'node:crypto'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { lstat, mkdir, readFile, readlink, rename, rm, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 import { RouterError } from '../errors.ts'
 
 /**
@@ -25,13 +25,32 @@ async function replaceFile(from: string, to: string): Promise<void> {
 }
 
 /**
+ * The file a symlinked .env points to (dotfile managers such as stow keep the real file elsewhere), so the
+ * rename replaces that file and the link stays. A link to a file that does not exist yet resolves to it too.
+ */
+async function realTarget(path: string): Promise<string> {
+  let p = resolve(path)
+  for (let i = 0; i < 40; i++) {
+    try {
+      if (!(await lstat(p)).isSymbolicLink()) return p
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return p
+      throw err
+    }
+    p = resolve(dirname(p), await readlink(p))
+  }
+  throw new RouterError(`${path} 的符号链接层数太多`, 'ROUTER_CONFIG')
+}
+
+/**
  * Sets each key, replacing its first line and dropping later duplicates; new keys go at the end.
  * Values are single-quoted, which the .env reader takes literally (spaces, #, quotes included).
  */
-export async function writeEnvValues(path: string, values: Record<string, string>): Promise<void> {
+export async function writeEnvValues(envPath: string, values: Record<string, string>): Promise<void> {
   for (const [k, v] of Object.entries(values)) {
     if (/[\r\n]/.test(v)) throw new RouterError(`${k} 不能包含换行`, 'ROUTER_CONFIG')
   }
+  const path = await realTarget(envPath)
   let text = ''
   try {
     text = await readFile(path, 'utf8')

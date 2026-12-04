@@ -8,6 +8,7 @@ import { buildCatalog, CATEGORIES, coverageOf, DENY_LABEL, EXPANDABLE, planRoute
 import { ext } from './api.ts'
 import { CHANNEL } from './channel.ts'
 import type { Message, Status } from './messages.ts'
+import { NET_GATE_IDS, netGateRules } from './netgate.ts'
 import { addRecord, newSession, originPattern, type AutoBrowse, type Session } from './session.ts'
 
 const SESSION = 'session'
@@ -33,6 +34,11 @@ const serial = <T>(fn: () => Promise<T>): Promise<T> => {
 async function unregister() {
   await ext.scripting.unregisterContentScripts({ ids: SCRIPT_IDS }).catch(() => {})
 }
+
+/** The network-layer write gate (netgate.ts): on only while auto-browse runs. */
+const netGate = (tabId: number, origin: string) =>
+  ext.declarativeNetRequest.updateSessionRules({ removeRuleIds: NET_GATE_IDS, addRules: netGateRules(tabId, new URL(origin).hostname) })
+const netGateOff = () => ext.declarativeNetRequest.updateSessionRules({ removeRuleIds: NET_GATE_IDS }).catch(() => {})
 
 // ---- injected functions: they run in the tab, so they must not use anything from this module ----
 
@@ -167,6 +173,7 @@ async function stop() {
   const s = await load()
   if (!s?.recording) return
   if (s.auto?.running) await endAuto(s, 'user')
+  await netGateOff()
   s.recording = false
   s.stoppedAt = Date.now()
   await save(s)
@@ -263,6 +270,15 @@ async function startAuto(paths: string[], expand: boolean) {
   const allowed = new Set(s.plan?.map((p) => p.path))
   const chosen = paths.filter((p) => allowed.has(p))
   if (!chosen.length) return
+  try {
+    await netGate(s.tabId, s.origin)
+  } catch {
+    // Fail closed: without the network layer, auto-browse does not run.
+    await netGateOff()
+    s.auto = { running: false, paths: chosen, index: 0, startedAt: Date.now(), expand, stoppedBy: 'noGate' }
+    await save(s)
+    return
+  }
   await ext.scripting.executeScript({ target: { tabId: s.tabId, allFrames: true }, func: setGate, args: [true], world: 'MAIN' })
   s.auto = { running: true, paths: chosen, index: 0, startedAt: Date.now(), expand }
   await save(s)
@@ -284,6 +300,7 @@ async function endAuto(s: Session, why: NonNullable<AutoBrowse['stoppedBy']>) {
   if (!s.auto) return
   await ext.scripting.executeScript({ target: { tabId: s.tabId }, func: requestAutoStop }).catch(() => {})
   await ext.scripting.executeScript({ target: { tabId: s.tabId, allFrames: true }, func: setGate, args: [false], world: 'MAIN' }).catch(() => {})
+  await netGateOff()
   s.auto.running = false
   s.auto.stoppedBy ??= why
 }
@@ -370,6 +387,11 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       })
   }
 }
+
+// A worker that was stopped mid-run, or a browser that kept session rules: no gate unless auto-browse runs.
+void serial(async () => {
+  if (!(await load())?.auto?.running) await netGateOff()
+})
 
 ext.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
   handle(msg, sender).then(sendResponse, (e: unknown) => sendResponse({ error: String(e) }))

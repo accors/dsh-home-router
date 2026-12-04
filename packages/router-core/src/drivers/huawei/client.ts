@@ -26,6 +26,8 @@ export class HuaweiClient {
   private cookies = new Map<string, string>()
   private csrf: Csrf | undefined
   private loggedIn = false
+  /** Paths that answered 404 right after a login: asking again must not log in again. */
+  private readonly missing = new Set<string>()
   private readonly base: URL
   private readonly opts: DriverOptions
   private readonly session: Session
@@ -115,11 +117,16 @@ export class HuaweiClient {
         return { r, v: r.status === 404 ? null : this.parse(r, path) }
       }
       let { r, v } = await once()
-      if (!fresh && (r.status === 404 || unauthed(v))) {
+      if (!fresh && ((r.status === 404 && !this.missing.has(path)) || unauthed(v))) {
         await this.login(signal)
         ;({ r, v } = await once())
+        fresh = true
       }
-      if (r.status === 404) throw new RouterError(`本型号没有接口 ${path}`, 'ROUTER_NOT_SUPPORTED')
+      if (r.status === 404) {
+        if (fresh) this.missing.add(path)
+        throw new RouterError(`本型号没有接口 ${path}`, 'ROUTER_NOT_SUPPORTED')
+      }
+      this.missing.delete(path)
       if (isObj(v)) {
         const code = v.err ?? v.errcode
         if (code !== undefined && code !== 0 && code !== '0') {

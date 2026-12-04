@@ -19,6 +19,8 @@ export class ZteClient {
   private token = ''
   private loggedIn = false
   private user = ''
+  /** Pages that stayed missing right after a login: asking again must not log in again. */
+  private readonly missing = new Set<string>()
   private queue: Promise<unknown> = Promise.resolve()
   private pending = 0
   private idleTimer: NodeJS.Timeout | undefined
@@ -193,12 +195,18 @@ export class ZteClient {
         await this.login(signal)
         fresh = true
       }
+      const key = `${type}:${tag}`
       let r = await this.send('GET', path, undefined, '', signal)
-      if (!fresh && stale(r)) {
+      if (!fresh && stale(r) && !this.missing.has(key)) {
         await this.login(signal)
         r = await this.send('GET', path, undefined, '', signal)
+        fresh = true
       }
-      if (stale(r)) throw new RouterError(`本路由器没有该页面或不支持: ${tag}`, 'ROUTER_NOT_SUPPORTED')
+      if (stale(r)) {
+        if (fresh) this.missing.add(key)
+        throw new RouterError(`本路由器没有该页面或不支持: ${tag}`, 'ROUTER_NOT_SUPPORTED')
+      }
+      this.missing.delete(key)
       if (r.status !== 200) throw new RouterError(`${tag}: HTTP ${r.status}`, 'ROUTER_HTTP')
       const data = decodeBody(r.body)
       const err = data.IF_ERRORSTR

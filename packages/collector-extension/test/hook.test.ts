@@ -39,6 +39,37 @@ g.fetch = async (input: RequestInfo | URL) => {
   return new Response(url.endsWith('.png') ? 'PNG' : '{"HostName":"pc"}', { headers: { 'content-type': url.endsWith('.png') ? 'image/png' : 'application/json' } })
 }
 
+// Forms, sendBeacon and WebSocket, as far as the hook uses them.
+const capture: ((e: Event) => void)[] = []
+g.addEventListener = (type: string, fn: (e: Event) => void, opt?: boolean) => {
+  if (type === 'submit' && opt === true) capture.push(fn)
+}
+const sent: string[] = []
+class FakeForm {
+  attrs: Record<string, string>
+  fields: [string, string][]
+  constructor(attrs: Record<string, string>, fields: [string, string][]) {
+    this.attrs = attrs
+    this.fields = fields
+  }
+  getAttribute(k: string) { return this.attrs[k] ?? null }
+  submit() { sent.push(`form ${this.attrs.action}`) }
+}
+g.HTMLFormElement = FakeForm
+const RealFormData = FormData
+g.FormData = class extends RealFormData {
+  constructor(form?: FakeForm) {
+    super()
+    for (const [k, v] of form?.fields ?? []) this.append(k, v)
+  }
+}
+class FakeNavigator {
+  sendBeacon(url: string) { sent.push(`beacon ${url}`); return true }
+}
+g.Navigator = FakeNavigator
+Object.defineProperty(g, 'navigator', { value: new FakeNavigator(), configurable: true })
+g.WebSocket = class FakeWS { constructor(url: string) { sent.push(`ws ${url}`) } }
+
 await import('../src/hook.ts')
 await import(`../src/hook.ts?${'again'}`) // a second injection must not wrap twice
 
@@ -124,4 +155,40 @@ test('write gate: a frame created after auto-browse started follows its gated pa
   } finally {
     delete w.parent
   }
+})
+
+test('write gate: forms, sendBeacon and WebSocket are gated too', async () => {
+  const w = globalThis as { __dshRouterGate?: boolean }
+  posted.length = 0
+  sent.length = 0
+  const submitEvent = (form: FakeForm) => {
+    let prevented = false
+    const e = { target: form, submitter: null, preventDefault: () => { prevented = true } } as unknown as Event
+    for (const fn of capture) fn(e)
+    return prevented
+  }
+  const write = new FakeForm({ method: 'post', action: '/goform/set' }, [['ssid', 'x']])
+  const read = new FakeForm({ method: 'get', action: '/api/status' }, [['action', 'get']])
+  const getWrite = new FakeForm({ action: '/api/status' }, [['cmd', 'reboot']])
+  w.__dshRouterGate = true
+  try {
+    assert.equal(submitEvent(write), true, 'a write form submit is cancelled')
+    assert.equal(submitEvent(read), false)
+    assert.equal(submitEvent(getWrite), true, 'a GET form is judged by the query it would send')
+    ;(write as unknown as HTMLFormElement).submit()
+    ;(read as unknown as HTMLFormElement).submit()
+    assert.equal(navigator.sendBeacon('/cgi-bin/reboot'), false)
+    assert.equal(navigator.sendBeacon('/api/log', 'action=get'), true)
+    assert.throws(() => new (g.WebSocket as new (u: string) => unknown)('ws://192.168.1.1/ws'), /blocked/)
+    assert.deepEqual(sent, ['form /api/status', 'beacon /api/log'])
+    assert.equal(posted.filter((p) => p.blocked).length, 5)
+  } finally {
+    w.__dshRouterGate = false
+  }
+  sent.length = 0
+  ;(write as unknown as HTMLFormElement).submit()
+  assert.equal(submitEvent(write), false)
+  assert.equal(navigator.sendBeacon('/cgi-bin/reboot'), true)
+  new (g.WebSocket as new (u: string) => unknown)('ws://192.168.1.1/ws')
+  assert.deepEqual(sent, ['form /goform/set', 'beacon /cgi-bin/reboot', 'ws ws://192.168.1.1/ws'], 'without auto-browse nothing is blocked')
 })

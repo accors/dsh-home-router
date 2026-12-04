@@ -16,7 +16,8 @@ const common = {
   name: NAME,
   version: pkg.version,
   description: DESCRIPTION,
-  permissions: ['storage', 'scripting', 'activeTab'],
+  // declarativeNetRequestWithHostAccess: the write gate's network layer, only on the origin the user granted.
+  permissions: ['storage', 'scripting', 'activeTab', 'declarativeNetRequestWithHostAccess'],
   optional_host_permissions: ['http://*/*', 'https://*/*'],
   action: { default_popup: 'popup.html', default_title: NAME },
 }

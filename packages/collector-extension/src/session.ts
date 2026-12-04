@@ -9,7 +9,8 @@ export interface AutoBrowse {
   startedAt: number
   /** Panels and tabs are opened too. */
   expand: boolean
-  stoppedBy?: 'done' | 'covered' | 'user' | 'timeout'
+  /** noGate: the network-layer write gate could not be set up, so nothing was opened. */
+  stoppedBy?: 'done' | 'covered' | 'user' | 'timeout' | 'noGate'
 }
 
 /** A request the write gate kept from being sent, already redacted. */

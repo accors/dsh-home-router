@@ -1,6 +1,8 @@
 /**
  * Runs in the page's own JavaScript world. Wraps XMLHttpRequest and fetch, and posts every same-origin
- * API exchange to the relay content script. It changes nothing the page sees.
+ * API exchange to the relay content script. It changes nothing the page sees, except while auto-browse runs:
+ * then requests that may change settings are not sent, whether by XHR, fetch, a form, sendBeacon or a
+ * WebSocket. The background also blocks them at the network layer, which catches what this hook cannot see.
  */
 import { isWriteRequest, type RawRequest } from '@dsh-home-router/sample-kit'
 import { CHANNEL } from './channel.ts'
@@ -111,6 +113,67 @@ if (!w.__dshRouterHook) {
       })
     }
     return send.call(this, body)
+  }
+
+  // Forms: a submit event (a button, requestSubmit) and form.submit(), which fires no event.
+  const formReason = (form: HTMLFormElement, submitter?: HTMLElement | null): string | undefined => {
+    if (!gateOn()) return undefined
+    try {
+      const method = (submitter?.getAttribute('formmethod') || form.getAttribute('method') || 'get').toUpperCase()
+      if (method === 'DIALOG') return undefined // closes a dialog, sends nothing
+      const url = new URL(submitter?.getAttribute('formaction') || form.getAttribute('action') || location.href, location.href)
+      const data = new FormData(form)
+      if (method !== 'POST') {
+        url.search = ''
+        for (const [k, v] of data) url.searchParams.append(k, typeof v === 'string' ? v : '<file>')
+        return gateReason(method, url.href, undefined)
+      }
+      return gateReason(method, url.href, bodyText(data))
+    } catch {
+      return 'could not inspect the form' // fail closed
+    }
+  }
+  const formURL = (form: HTMLFormElement) => form.getAttribute('action') || location.href
+  if (typeof HTMLFormElement !== 'undefined') {
+    window.addEventListener('submit', (e) => {
+      const form = e.target as HTMLFormElement
+      const why = formReason(form, (e as SubmitEvent).submitter)
+      if (!why) return
+      e.preventDefault()
+      reportBlocked((form.getAttribute('method') || 'GET').toUpperCase(), formURL(form), why)
+    }, true)
+    const submit = HTMLFormElement.prototype.submit
+    HTMLFormElement.prototype.submit = function (this: HTMLFormElement) {
+      const why = formReason(this)
+      if (why) return reportBlocked((this.getAttribute('method') || 'GET').toUpperCase(), formURL(this), why)
+      return submit.call(this)
+    }
+  }
+
+  // sendBeacon reports false when the browser does not queue the data, which is what the page sees here.
+  if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+    const beacon = Navigator.prototype.sendBeacon
+    Navigator.prototype.sendBeacon = function (this: Navigator, url: string | URL, data?: BodyInit | null) {
+      const why = gateReason('POST', String(url), data == null ? undefined : bodyText(data))
+      if (why) {
+        reportBlocked('POST', String(url), why)
+        return false
+      }
+      return beacon.call(this, url, data)
+    }
+  }
+
+  // A WebSocket can carry anything once open, so none is opened while the gate is on.
+  if (typeof WebSocket === 'function') {
+    window.WebSocket = new Proxy(WebSocket, {
+      construct(t, args, newTarget) {
+        if (gateOn()) {
+          reportBlocked('WEBSOCKET', String(args[0]), 'WebSocket while auto-browsing')
+          throw new DOMException('WebSocket blocked while auto-browsing', 'SecurityError')
+        }
+        return Reflect.construct(t, args, newTarget)
+      },
+    })
   }
 
   const nativeFetch = window.fetch

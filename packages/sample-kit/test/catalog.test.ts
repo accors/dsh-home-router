@@ -100,6 +100,37 @@ test('write gate: GETs that name an action are blocked; reads that only mention 
   }
 })
 
+test('write gate: read markers must be whole reads, duplicated and nested markers are judged too', () => {
+  const post = (body: string, url = '/api') => isWriteRequest('POST', url, body)
+  // A read verb followed by words of an action is not a read.
+  for (const v of ['load_default', 'initialize', 'init', 'get_and_set', 'getThenApply', 'list_reset', 'query_factory', 'readEnable']) {
+    assert.ok(post(`cmd=${v}`), v)
+  }
+  for (const v of ['get', 'getStaGameAcc', 'list_devices', 'query_status', 'load', 'dump']) assert.equal(post(`cmd=${v}`), undefined, v)
+  // Every copy of a key counts.
+  assert.ok(post('action=set&action=get'))
+  assert.ok(post('action=get&action=set'))
+  assert.ok(isWriteRequest('GET', '/api?action=set&action=get'))
+  // A marker in the query does not vouch for a body that carries settings; an empty body is fine.
+  assert.ok(post('enable=0', '/api?action=get'))
+  assert.equal(isWriteRequest('POST', '/api?action=get'), undefined)
+  // Markers below the top level are checked; a nested read marker does not make a request a read.
+  assert.ok(post('{"action":"get","data":{"action":"set","enable":0}}'))
+  assert.ok(post('{"method":"get","list":[{"cmd":"reboot"}]}'))
+  assert.ok(post('{"data":{"action":"get"}}'))
+  assert.equal(post('{"method":"get","system":{"name":["sys"],"table":[{"method":"get"}]}}'), undefined)
+  // A batch must be reads all the way through.
+  assert.equal(post('[{"method":"get"},{"action":"list"}]'), undefined)
+  assert.ok(post('[{"method":"get"},{"method":"set"}]'))
+  assert.ok(post('[{"method":"get"},"x"]'))
+  assert.ok(post('[]'))
+  // ubus: arguments may not hide a write, and a duplicated method key is not trusted.
+  const ubus = (args: unknown) => post(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: ['sid', 'luci-rpc', 'getHostHints', args] }), '/ubus')
+  assert.equal(ubus({}), undefined)
+  assert.ok(ubus({ action: 'set' }))
+  assert.ok(post('{"method":"call","params":["sid","uci","get_and_set",{}]}', '/ubus'))
+})
+
 test('write gate: OpenWrt ubus reads pass, calls that change state do not', () => {
   const ubus = (obj: string, m: string) => isWriteRequest('POST', '/ubus', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'call', params: ['sid', obj, m, {}] }))
   assert.equal(ubus('system', 'board'), undefined)
