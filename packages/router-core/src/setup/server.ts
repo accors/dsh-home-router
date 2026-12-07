@@ -35,6 +35,8 @@ export interface SetupOptions {
   discover?: (signal: AbortSignal) => Promise<Found[]>
   /** How long the page stays open without a successful save. */
   lifetimeMs?: number
+  /** A fixed port, so a tunnel to a remote host can be set up in advance; default: any free port. */
+  port?: number
 }
 
 export interface SetupServer {
@@ -150,7 +152,15 @@ export async function startSetupServer(opts: SetupOptions): Promise<SetupServer>
     res.writeHead(404).end()
   })
 
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
+  await new Promise<void>((resolve, reject) => {
+    const failed = (err: NodeJS.ErrnoException) =>
+      reject(err.code === 'EADDRINUSE' ? new RouterError(`端口 ${opts.port} 已被占用，换一个端口`, 'ROUTER_CONFIG') : err)
+    server.once('error', failed)
+    server.listen(opts.port ?? 0, '127.0.0.1', () => {
+      server.off('error', failed)
+      resolve()
+    })
+  })
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
   server.unref()
   const timer = setTimeout(close, opts.lifetimeMs ?? SETUP_LIFETIME_MS)

@@ -6,7 +6,7 @@ MCP 服务：让 AI 助手**只读**查询家用路由器——在线设备、�
 
 也可以让 AI 助手装：把“请按 https://github.com/accors/dsh-home-router/blob/main/docs/install-mcp.md 安装并配置 home-router-mcp”发给它。
 
-运行 `npx -y home-router-mcp setup`，在打开的网页里填路由器密码（地址会自动找）。没配置就调用工具时，报错里也会给出这个网页的链接。密码只存在本机的 `~/.config/home-router/.env`，不要写进 MCP 客户端的配置文件。
+运行 `npx -y home-router-mcp setup`，在打开的网页里填路由器密码（地址会自动找）。没配置就调用工具时，报错里也会给出这个网页的链接。密码只存在本机的 `~/.config/home-router/.env`，不要写进 MCP 客户端的配置文件。MCP 服务跑在 NAS 或远程主机上时，用 `setup --port <端口>` 固定端口，再从自己的电脑用 `ssh -L <端口>:127.0.0.1:<端口>` 转发过去打开，详见 [安装说明](https://github.com/accors/dsh-home-router/blob/main/docs/install-mcp.md)。
 
 也可以手动编辑这个文件：
 

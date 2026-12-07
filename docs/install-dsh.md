@@ -30,7 +30,7 @@ dsh plugin --profile <profile> add dsh-home-router
 - 管理密码：用户自己填，保存后存进 dsh 的凭据存储。
 - 路由器类型保持“自动识别”即可。
 
-**终端界面、headless**：没有设置页，用本机的设置网页。在 dsh 里调用一次 `router_status`，报错里有设置网页的链接；或者在后台运行 `npx -y home-router-mcp setup`，它会打开浏览器并打印链接，用户保存后自动退出。把链接发给用户，页面会自动查找路由器并填好地址，用户填管理密码，点“保存并测试”。链接只能在这台电脑上打开，30 分钟内有效。
+**终端界面、headless**：没有设置页，用本机的设置网页。在 dsh 里调用一次 `router_status`，报错里有设置网页的链接；或者在后台运行 `npx -y home-router-mcp setup`，它会打开浏览器并打印链接，用户保存后自动退出。把链接发给用户，页面会自动查找路由器并填好地址，用户填管理密码，点“保存并测试”。链接只能在这台电脑上打开，30 分钟内有效。dsh 跑在 NAS 或远程主机上、用户的浏览器在另一台设备上时，按 [install-mcp.md 的 3b](install-mcp.md#3b-nas-或远程主机) 用 `setup --port` 加 SSH 端口转发。
 
 ## 4. 验证
 

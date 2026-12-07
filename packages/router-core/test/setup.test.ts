@@ -165,3 +165,14 @@ test('a missing address or password comes back with the setup link, the same one
   writeFileSync(env, 'ROUTER_URL=ftp://x\nROUTER_PASSWORD=p\n')
   await assert.rejects(status.execute(session, {}), (err: Error) => !/127\.0\.0\.1/.test(err.message))
 })
+
+test('setup page: a fixed port is used, and a taken one is reported', async () => {
+  const opts = { target: { envFile: tmpEnv(), passwordKey: 'ROUTER_PASSWORD' }, env: {}, discover: async () => [], verify: async () => ({ driver: 'x', label: 'X' }) }
+  const first = await startSetupServer(opts)
+  const port = Number(new URL(first.url).port)
+  first.close()
+  const page = await startSetupServer({ ...opts, port })
+  assert.equal(new URL(page.url).port, String(port))
+  await assert.rejects(startSetupServer({ ...opts, port }), (e: RouterError) => e.code === 'ROUTER_CONFIG' && e.message.includes(String(port)))
+  page.close()
+})

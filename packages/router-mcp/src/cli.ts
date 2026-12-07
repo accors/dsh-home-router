@@ -1,6 +1,6 @@
 /**
  * `home-router-mcp`: the router tools over MCP on stdio. Logs go to stderr; stdout carries the protocol.
- * `home-router-mcp setup`: the setup page for the router's address and password.
+ * `home-router-mcp setup [--port N]`: the setup page for the router's address and password.
  */
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { createServer } from './server.ts'
@@ -10,7 +10,7 @@ const version = typeof __VERSION__ === 'string' ? __VERSION__ : '0.0.0'
 
 if (process.argv[2] === 'setup') {
   const { runSetup } = await import('./setup.ts')
-  process.exit(await runSetup())
+  process.exit(await runSetup(process.argv.slice(3)))
 }
 
 const server = createServer(undefined, version)
