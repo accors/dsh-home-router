@@ -4,7 +4,7 @@
  */
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js'
-import { checkArgs, createSession, resolveSettings, RouterError, TOOLS, type ParamSpec, type RouterSession } from '@dsh-home-router/core'
+import { checkArgs, createSession, resolveSettings, RouterError, TOOLS, type OutputSchema, type ParamSpec, type RouterSession } from '@dsh-home-router/core'
 
 export const SERVER_NAME = 'home-router-mcp'
 
@@ -22,6 +22,12 @@ function inputSchema(params: Record<string, ParamSpec>): Tool['inputSchema'] {
 
 const text = (t: string, isError = false): CallToolResult => ({ content: [{ type: 'text', text: t }], ...(isError ? { isError } : {}) })
 
+/** structuredContent must be an object, so a list (or any other non-object, as router_raw can return) goes under `items`. */
+const outputSchema = (o: OutputSchema): Tool['outputSchema'] =>
+  (o.type === 'array' ? { type: 'object', properties: { items: o }, required: ['items'] } : o) as Tool['outputSchema']
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
 export function createServer(
   session: RouterSession = createSession(() => resolveSettings({}, undefined)),
   version = '0.0.0',
@@ -33,6 +39,7 @@ export function createServer(
       name: t.name,
       description: t.description,
       inputSchema: inputSchema(t.parameters),
+      outputSchema: outputSchema(t.output),
       // Every tool only reads; router_diagnose also connects to a public host.
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: t.openWorld === true },
     })),
@@ -45,12 +52,18 @@ export function createServer(
     const bad = checkArgs(spec, args)
     if (bad) return text(`参数错误: ${bad}`, true)
     try {
-      return text(JSON.stringify(await spec.execute(session, args, extra.signal), null, 2))
+      const result = await spec.execute(session, args, extra.signal)
+      // The text stays for clients that read only content; structuredContent carries the same data.
+      return {
+        ...text(JSON.stringify(result, null, 2)),
+        structuredContent: isRecord(result) ? result : { items: result },
+      }
     } catch (err) {
-      // Router errors are written for the model; anything else is reported by name only.
+      // Router errors are written for the model; anything else is reported by name only, details go to the local log.
       if (err instanceof RouterError) return text(`[${err.code}] ${err.message}`, true)
-      if ((err as Error).name === 'AbortError') throw err
-      return text(`内部错误: ${(err as Error).message}`, true)
+      if (err instanceof Error && err.name === 'AbortError') throw err
+      console.error(`${SERVER_NAME}: ${spec.name} failed:`, err)
+      return text(`[INTERNAL] 内部错误（${err instanceof Error ? err.name : typeof err}），详情见 MCP 服务日志`, true)
     }
   })
 

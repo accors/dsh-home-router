@@ -52,3 +52,4 @@ claude mcp add home-router -- npx -y home-router-mcp
 | `ROUTER_LOGIN_REJECTED` | 密码不对。不要重试，请用户检查密码 |
 | `ROUTER_LOGIN_LOCKED` | 路由器暂时锁定了登录，等几分钟再试 |
 | `ROUTER_SESSION_BUSY` | 用户正在浏览器里登录着路由器后台，请用户先在浏览器里退出 |
+| `INTERNAL` | 服务自身出错，返回里只有错误类型。详情在 MCP 服务日志（stderr）里，请用户查看客户端的 MCP 日志并报告问题 |
